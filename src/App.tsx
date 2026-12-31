@@ -27,8 +27,12 @@ export default function App() {
       if (user) {
         const nickname = getSavedNickname();
         if (nickname) {
-          // 기존 닉네임 있으면 클라우드 복원 후 시작
-          downloadSaves(nickname).catch(console.error);
+          // Supabase에 데이터 있으면 복원, 없으면 로컬 데이터 업로드 (게스트 연동)
+          downloadSaves(nickname)
+            .then(restored => {
+              if (!restored) uploadSaves(nickname).catch(console.error);
+            })
+            .catch(console.error);
           setScreen("start");
         } else {
           // 닉네임 없으면 먼저 등록
