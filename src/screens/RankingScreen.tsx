@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { NavigateFn } from '../types';
-import { fetchRankings, fetchMyRanking, getDeviceId, type RankingEntry } from '../lib/rankingService';
+import { fetchRankings, fetchMyRanking, getMyUserId, type RankingEntry } from '../lib/rankingService';
 import { getSavedNickname } from '../lib/nicknameRules';
 
 function fmtTime(sec: number): string {
@@ -12,23 +12,25 @@ function fmtTime(sec: number): string {
 export default function RankingScreen({ navigate }: { navigate: NavigateFn }) {
   const [entries, setEntries] = useState<RankingEntry[]>([]);
   const [myEntry, setMyEntry] = useState<RankingEntry | null>(null);
+  const [myUserId, setMyUserId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const nickname = getSavedNickname();
-  const deviceId = getDeviceId();
 
   useEffect(() => {
     const load = async () => {
       setLoading(true);
-      const [all, mine] = await Promise.all([
+      const [all, mine, uid] = await Promise.all([
         fetchRankings(100),
-        fetchMyRanking(deviceId),
+        fetchMyRanking(),
+        getMyUserId(),
       ]);
       setEntries(all);
       setMyEntry(mine);
+      setMyUserId(uid);
       setLoading(false);
     };
     load();
-  }, [deviceId]);
+  }, []);
 
   return (
     <div className="overlay" id="rankOverlay" role="dialog" aria-modal={true} aria-label="랭킹">
@@ -68,7 +70,7 @@ export default function RankingScreen({ navigate }: { navigate: NavigateFn }) {
           ) : (
             <ol className="rank-list" aria-label="랭킹 목록">
               {entries.map((entry, i) => {
-                const isMe = entry.user_id === deviceId;
+                const isMe = !!myUserId && entry.user_id === myUserId;
                 return (
                   <li key={entry.user_id} className={`rank-row${isMe ? ' rank-row-me' : ''}`}>
                     <span className="c-rank">{i + 1}</span>

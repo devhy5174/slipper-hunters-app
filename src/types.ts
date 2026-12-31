@@ -12,6 +12,11 @@ export type Screen =
   | 'settings'
   | 'dex'
   | 'result'
-  | 'login';
+  | 'login'
+  | 'terms'
+  | 'privacy'
+  | 'data-guide'
+  | 'contact';
 
 export type NavigateFn = (screen: Screen) => void;
+export type GoBackFn = () => void;

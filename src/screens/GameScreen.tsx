@@ -20,7 +20,7 @@ const GAME_SCRIPTS = [
 ];
 
 // 게임 JS와 React 사이의 브릿지 — 버튼 클릭·게임 종료를 React navigate로 연결
-function bridgeGameJS(navigate: NavigateFn) {
+function bridgeGameJS(navigate: NavigateFn, goBack: () => void) {
   const w = window as any;
 
   // 게임 종료 시 랭킹 등록 + result 화면 전환
@@ -53,20 +53,18 @@ function bridgeGameJS(navigate: NavigateFn) {
     };
   }
 
-  // 뒤로가기 버튼들 (capture phase로 게임 JS보다 먼저 실행)
-  const backMap: Record<string, Screen> = {
-    shopBackBtn:     'start',
-    myBackBtn:       'start',
-    rankBackBtn:     'start',
-    helpBackBtn:     'start',
-    settingsBackBtn: 'start',
-  };
-  Object.entries(backMap).forEach(([id, target]) => {
+  // 뒤로가기 버튼들 — 모두 goBack()으로 처리해야 history가 쌓이지 않음
+  const backBtns = [
+    'shopBackBtn', 'myBackBtn', 'rankBackBtn', 'helpBackBtn',
+    'settingsBackBtn', 'dexBackBtn',
+    'termsBackBtn', 'privacyBackBtn', 'dataBackBtn', 'contactBackBtn',
+  ];
+  backBtns.forEach(id => {
     const btn = document.getElementById(id);
     if (btn) {
       btn.addEventListener('click', (e) => {
         e.stopImmediatePropagation();
-        navigate(target);
+        goBack();
       }, true);
     }
   });
@@ -86,6 +84,7 @@ function bridgeGameJS(navigate: NavigateFn) {
   if (restartBtn) {
     restartBtn.addEventListener('click', (e) => {
       e.stopImmediatePropagation();
+      if (w.__selectedChar) w.applyCharacter(w.__selectedChar, true);
       if (w.__selectedDungeon) w.applyDungeon(w.__selectedDungeon, true);
       if (w.__selectedJob) w.applyJob(w.__selectedJob, true);
       w.startGame();
@@ -108,6 +107,7 @@ function bridgeGameJS(navigate: NavigateFn) {
       e.stopImmediatePropagation();
       const pauseEl = document.getElementById('pauseOverlay');
       if (pauseEl) pauseEl.classList.add('hidden');
+      if (w.__selectedChar) w.applyCharacter(w.__selectedChar, true);
       if (w.__selectedDungeon) w.applyDungeon(w.__selectedDungeon, true);
       if (w.__selectedJob) w.applyJob(w.__selectedJob, true);
       w.startGame();
@@ -149,13 +149,15 @@ function openOverlay(screen: Screen) {
   if (!w.__gameLoaded) return;
 
   // 모든 overlay 먼저 숨기기
-  ['shopOverlay', 'myOverlay', 'rankOverlay', 'dexOverlay', 'overOverlay'].forEach(id => {
+  ['shopOverlay', 'myOverlay', 'rankOverlay', 'dexOverlay', 'overOverlay',
+   'termsOverlay', 'privacyOverlay', 'dataOverlay', 'contactOverlay'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.classList.add('hidden');
   });
 
   switch (screen) {
     case 'game':
+      if (w.__selectedChar) w.applyCharacter(w.__selectedChar, true);
       if (w.__selectedDungeon) w.applyDungeon(w.__selectedDungeon, true);
       if (w.__selectedJob) w.applyJob(w.__selectedJob, true);
       w.startGame();
@@ -177,15 +179,29 @@ function openOverlay(screen: Screen) {
       const over = document.getElementById('overOverlay');
       if (over) over.classList.remove('hidden');
       break;
+    case 'terms':
+      document.getElementById('termsOverlay')?.classList.remove('hidden');
+      break;
+    case 'privacy':
+      document.getElementById('privacyOverlay')?.classList.remove('hidden');
+      break;
+    case 'data-guide':
+      document.getElementById('dataOverlay')?.classList.remove('hidden');
+      break;
+    case 'contact':
+      document.getElementById('contactOverlay')?.classList.remove('hidden');
+      break;
   }
 }
 
 export default function GameScreen({
   navigate,
+  goBack,
   visible,
   screen,
 }: {
   navigate: NavigateFn;
+  goBack: () => void;
   visible: boolean;
   screen: Screen;
 }) {
@@ -220,7 +236,7 @@ export default function GameScreen({
         return loadGameScripts();
       })
       .then(() => {
-        bridgeGameJS(navigate);
+        bridgeGameJS(navigate, goBack);
       })
       .catch(console.error);
   }, []);

@@ -58,6 +58,8 @@ export function checkNickname(raw: string): { ok: true; name: string } | { ok: f
 }
 
 const RANKING_KEY = "hy-slipper-hunters-ranking-v1";
+const NICK_CHANGED_KEY = "hy-slipper-hunters-nick-changed";
+const NICK_CHANGE_DAYS = 7;
 
 export function getSavedNickname(): string {
   try {
@@ -80,4 +82,24 @@ export function saveNickname(name: string) {
   } catch {
     // storage unavailable
   }
+}
+
+export function getNickLastChanged(): Date | null {
+  try {
+    const raw = localStorage.getItem(NICK_CHANGED_KEY);
+    return raw ? new Date(raw) : null;
+  } catch { return null; }
+}
+
+export function setNickLastChanged() {
+  localStorage.setItem(NICK_CHANGED_KEY, new Date().toISOString());
+}
+
+// 닉네임 변경 가능 여부 — 처음이거나 7일 지났으면 true
+export function canChangeNickname(): { ok: boolean; daysLeft: number } {
+  const last = getNickLastChanged();
+  if (!last) return { ok: true, daysLeft: 0 };
+  const diff = Date.now() - last.getTime();
+  const daysLeft = NICK_CHANGE_DAYS - Math.floor(diff / (1000 * 60 * 60 * 24));
+  return daysLeft <= 0 ? { ok: true, daysLeft: 0 } : { ok: false, daysLeft };
 }

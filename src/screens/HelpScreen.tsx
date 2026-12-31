@@ -1,10 +1,10 @@
-import type { NavigateFn } from '../types';
+import type { NavigateFn, GoBackFn } from '../types';
 
-export default function HelpScreen({ navigate }: { navigate: NavigateFn }) {
+export default function HelpScreen({ navigate, goBack }: { navigate: NavigateFn; goBack?: GoBackFn }) {
   return (
     <div className="overlay" id="helpOverlay" role="dialog" aria-modal={true} aria-label="도움말">
       <div className="shop-nav">
-        <button type="button" className="shop-nav-btn back" onClick={() => navigate('start')}>← 돌아가기</button>
+        <button type="button" className="shop-nav-btn back" onClick={() => goBack ? goBack() : navigate('start')}>← 돌아가기</button>
       </div>
       <span className="kicker"><span className="dot"></span>HELP</span>
       <h1>게임 <span className="hl">도움말</span></h1>

@@ -10,12 +10,9 @@ const KEYS = {
 
 function readLocal() {
   const get = (key: string) => {
-    try {
-      const raw = localStorage.getItem(key);
-      return raw ? JSON.parse(raw) : null;
-    } catch { return null; }
+    try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : null; }
+    catch { return null; }
   };
-
   return {
     coins:    parseInt(localStorage.getItem(KEYS.coins) ?? '0', 10) || 0,
     records:  get(KEYS.records),
@@ -26,63 +23,65 @@ function readLocal() {
 }
 
 function writeLocal(data: {
-  coins?: number;
-  records?: unknown;
-  ranking?: unknown;
-  growth?: unknown;
-  progress?: unknown;
+  coins?: number; records?: unknown; ranking?: unknown; growth?: unknown; progress?: unknown;
 }) {
-  if (data.coins !== undefined)
-    localStorage.setItem(KEYS.coins, String(data.coins));
-  if (data.records)
-    localStorage.setItem(KEYS.records, JSON.stringify(data.records));
-  if (data.ranking)
-    localStorage.setItem(KEYS.ranking, JSON.stringify(data.ranking));
-  if (data.growth)
-    localStorage.setItem(KEYS.growth, JSON.stringify(data.growth));
-  if (data.progress)
-    localStorage.setItem(KEYS.progress, JSON.stringify(data.progress));
+  if (data.coins !== undefined) localStorage.setItem(KEYS.coins, String(data.coins));
+  if (data.records)  localStorage.setItem(KEYS.records,  JSON.stringify(data.records));
+  if (data.ranking)  localStorage.setItem(KEYS.ranking,  JSON.stringify(data.ranking));
+  if (data.growth)   localStorage.setItem(KEYS.growth,   JSON.stringify(data.growth));
+  if (data.progress) localStorage.setItem(KEYS.progress, JSON.stringify(data.progress));
 }
 
-// 로컬 데이터 → Supabase 저장
+// 로컬 → Supabase (실패 시 재시도 없음)
 export async function uploadSaves(nickname: string): Promise<boolean> {
-  const local = readLocal();
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session?.user) return false;
 
+  const local = readLocal();
   const { error } = await supabase
     .from('player_saves')
-    .upsert({
-      nickname,
-      coins:      local.coins,
-      records:    local.records,
-      ranking:    local.ranking,
-      growth:     local.growth,
-      progress:   local.progress,
-      updated_at: new Date().toISOString(),
-    }, { onConflict: 'nickname' });
+    .upsert(
+      {
+        user_id:    session.user.id,
+        nickname,
+        coins:      local.coins,
+        records:    local.records,
+        ranking:    local.ranking,
+        growth:     local.growth,
+        progress:   local.progress,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: 'user_id' }
+    );
 
   if (error) {
-    console.error('저장 실패:', error.message);
+    console.error('[player_saves] 저장 실패:', {
+      code: error.code, message: error.message, details: error.details, hint: error.hint,
+    });
     return false;
   }
   return true;
 }
 
 // Supabase → 로컬 복원 (로그인 후 기기 복원용)
-export async function downloadSaves(nickname: string): Promise<boolean> {
+export async function downloadSaves(): Promise<boolean> {
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session?.user) return false;
+
   const { data, error } = await supabase
     .from('player_saves')
     .select('*')
-    .eq('nickname', nickname)
-    .single();
+    .eq('user_id', session.user.id)
+    .maybeSingle();
 
-  if (error || !data) return false;
+  if (error) {
+    console.error('[player_saves] 복원 실패:', {
+      code: error.code, message: error.message, details: error.details,
+    });
+    return false;
+  }
+  if (!data) return false;
 
-  writeLocal({
-    coins:    data.coins,
-    records:  data.records,
-    ranking:  data.ranking,
-    growth:   data.growth,
-    progress: data.progress,
-  });
+  writeLocal({ coins: data.coins, records: data.records, ranking: data.ranking, growth: data.growth, progress: data.progress });
   return true;
 }

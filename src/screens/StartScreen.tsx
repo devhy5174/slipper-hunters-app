@@ -36,7 +36,7 @@ export default function StartScreen({ navigate }: { navigate: NavigateFn }) {
             role="radio"
             aria-checked={selectedChar === char.id}
             aria-label={`${char.label} 선택`}
-            onClick={() => setSelectedChar(char.id)}
+            onClick={() => { setSelectedChar(char.id); (window as any).__selectedChar = char.id; }}
           >
             <span className="char-check" aria-hidden="true">✓</span>
             <img className="sprite char-wave" src={`/assets/${char.dir}/wave-1.webp`} alt="" />
