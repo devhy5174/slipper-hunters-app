@@ -11,7 +11,7 @@ import LoginScreen from "./screens/LoginScreen";
 import QuitConfirmPopup from "./components/QuitConfirmPopup";
 import NickPopup from "./components/NickPopup";
 import { onAuthChange } from "./lib/authService";
-import { downloadSaves } from "./lib/playerSavesService";
+import { downloadSaves, uploadSaves } from "./lib/playerSavesService";
 import { getSavedNickname } from "./lib/nicknameRules";
 
 const GAME_OVERLAY_SCREENS: Screen[] = ["game", "shop", "mypage", "ranking", "dex", "result"];
@@ -82,7 +82,11 @@ export default function App() {
       )}
       {showLoginNick && (
         <NickPopup
-          onConfirm={() => { setShowLoginNick(false); setScreen("start"); }}
+          onConfirm={(nickname) => {
+            setShowLoginNick(false);
+            uploadSaves(nickname).catch(console.error);
+            setScreen("start");
+          }}
           onCancel={() => setShowLoginNick(false)}
         />
       )}
