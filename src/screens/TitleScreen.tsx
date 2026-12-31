@@ -1,11 +1,19 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import type { NavigateFn } from '../types';
 import NickPopup from '../components/NickPopup';
 import { getSavedNickname } from '../lib/nicknameRules';
+import { downloadSaves } from '../lib/playerSavesService';
 
 export default function TitleScreen({ navigate }: { navigate: NavigateFn }) {
   const [showNick, setShowNick] = useState(false);
   const savedNick = getSavedNickname();
+
+  // 앱 시작 시 클라우드 데이터 복원
+  useEffect(() => {
+    if (savedNick) {
+      downloadSaves(savedNick).catch(console.error);
+    }
+  }, [savedNick]);
 
   const handleGuestStart = () => {
     if (savedNick) {

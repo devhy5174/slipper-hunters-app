@@ -1,5 +1,8 @@
 import { useEffect, useRef } from 'react';
 import type { NavigateFn, Screen } from '../types';
+import { submitRanking } from '../lib/rankingService';
+import { uploadSaves } from '../lib/playerSavesService';
+import { getSavedNickname } from '../lib/nicknameRules';
 
 const GAME_SCRIPTS = [
   '/game-scripts/config.js',
@@ -20,14 +23,32 @@ const GAME_SCRIPTS = [
 function bridgeGameJS(navigate: NavigateFn) {
   const w = window as any;
 
-  // 게임 종료 시 result 화면으로 전환 + changeCharBtn 텍스트 변경
+  // 게임 종료 시 랭킹 등록 + result 화면 전환
   const originalShowResult = w.showResult;
   if (originalShowResult) {
     w.showResult = function (...args: unknown[]) {
       originalShowResult.apply(w, args);
-      // "캐릭터·직업 선택" → "메인으로 가기"
       const changeCharBtn = document.getElementById('changeCharBtn');
       if (changeCharBtn) changeCharBtn.textContent = '메인으로 가기';
+
+      // 게임 JS 전역변수에서 판 데이터 읽어서 Supabase 등록
+      const nickname = getSavedNickname();
+      if (nickname && w.kills !== undefined) {
+        submitRanking({
+          nickname,
+          kills:     w.kills ?? 0,
+          timeSec:   Math.floor(w.elapsed ?? 0),
+          bossKills: w.bossCount ?? 0,
+          level:     w.level ?? 1,
+          job:       w.jobDef?.()?.name ?? '',
+          dungeon:   w.dungeonDef?.()?.name ?? '',
+          character: w.currentChar ?? 'brown',
+        }).catch(console.error);
+
+        // 코인·성장·진행도 클라우드 백업
+        uploadSaves(nickname).catch(console.error);
+      }
+
       navigate('result');
     };
   }

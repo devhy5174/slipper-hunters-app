@@ -2,19 +2,31 @@ import { useState } from 'react';
 import type { NavigateFn } from '../types';
 import NickPopup from '../components/NickPopup';
 import { getSavedNickname } from '../lib/nicknameRules';
+import { signInWithKakao, signInWithGoogle } from '../lib/authService';
 
 export default function LoginScreen({ navigate }: { navigate: NavigateFn }) {
   const [notice, setNotice] = useState('');
+  const [loading, setLoading] = useState(false);
   const [showNick, setShowNick] = useState(false);
 
-  const handleKakao = () => {
-    // Supabase 연결 후 구현
-    setNotice('카카오 로그인은 준비 중이야. 게스트로 먼저 놀아봐!');
+  const handleKakao = async () => {
+    try {
+      setLoading(true);
+      await signInWithKakao(); // 카카오 로그인 페이지로 리다이렉트
+    } catch {
+      setNotice('카카오 로그인에 실패했어. 다시 시도해봐.');
+      setLoading(false);
+    }
   };
 
-  const handleGoogle = () => {
-    // Supabase 연결 후 구현
-    setNotice('구글 로그인은 준비 중이야. 게스트로 먼저 놀아봐!');
+  const handleGoogle = async () => {
+    try {
+      setLoading(true);
+      await signInWithGoogle(); // 구글 로그인 페이지로 리다이렉트
+    } catch {
+      setNotice('구글 로그인에 실패했어. 다시 시도해봐.');
+      setLoading(false);
+    }
   };
 
   const handleGuest = () => {
@@ -41,7 +53,7 @@ export default function LoginScreen({ navigate }: { navigate: NavigateFn }) {
           <li><span className="check" aria-hidden="true">✓</span><span>브라우저 데이터를 지워도 로그인하면 <b>기록을 되찾을</b> 수 있어</span></li>
         </ul>
         <div className="login-btns">
-          <button type="button" className="login-btn kakao" onClick={handleKakao} aria-label="카카오로 로그인">
+          <button type="button" className="login-btn kakao" onClick={handleKakao} disabled={loading} aria-label="카카오로 로그인">
             <span className="login-circle">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M12 3C6.48 3 2 6.58 2 11c0 2.83 1.84 5.31 4.6 6.72-.2.74-.73 2.66-.83 3.07-.03.13.01.26.1.34.08.07.2.09.31.05.4-.16 4.71-3.11 5.44-3.6.13.01.26.02.38.02 5.52 0 10-3.58 10-8S17.52 3 12 3Z" fill="#191919"/>
@@ -49,7 +61,7 @@ export default function LoginScreen({ navigate }: { navigate: NavigateFn }) {
             </span>
             <span>카카오</span>
           </button>
-          <button type="button" className="login-btn google" onClick={handleGoogle} aria-label="구글로 로그인">
+          <button type="button" className="login-btn google" onClick={handleGoogle} disabled={loading} aria-label="구글로 로그인">
             <span className="login-circle">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M23.5 12.27c0-.85-.08-1.66-.22-2.45H12v4.64h6.45a5.52 5.52 0 0 1-2.4 3.62v3h3.87c2.26-2.09 3.58-5.16 3.58-8.81Z" fill="#4285F4"/>

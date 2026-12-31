@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import type { Screen } from "./types";
 import TitleScreen from "./screens/TitleScreen";
 import StartScreen from "./screens/StartScreen";
@@ -9,12 +9,27 @@ import HelpScreen from "./screens/HelpScreen";
 import SettingsScreen from "./screens/SettingsScreen";
 import LoginScreen from "./screens/LoginScreen";
 import QuitConfirmPopup from "./components/QuitConfirmPopup";
+import { onAuthChange } from "./lib/authService";
+import { downloadSaves } from "./lib/playerSavesService";
+import { getSavedNickname } from "./lib/nicknameRules";
 
 const GAME_OVERLAY_SCREENS: Screen[] = ["game", "shop", "mypage", "ranking", "dex", "result"];
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>("title");
   const [showQuitConfirm, setShowQuitConfirm] = useState(false);
+
+  // 로그인 완료 후 리다이렉트 처리
+  useEffect(() => {
+    return onAuthChange((user) => {
+      if (user) {
+        // 로그인 성공 — 클라우드 데이터 복원 후 시작 화면으로
+        const nickname = getSavedNickname();
+        if (nickname) downloadSaves(nickname).catch(console.error);
+        setScreen("start");
+      }
+    });
+  }, []);
 
   const navigate = (next: Screen) => setScreen(next);
 
