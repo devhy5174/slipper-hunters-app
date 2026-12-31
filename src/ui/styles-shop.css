@@ -1,0 +1,2506 @@
+/* 도감·설정·코인 상점·마이페이지·랭킹 */
+/* ---------- monster dex + dungeon select ---------- */
+.start-btns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: min(460px, 100%);
+  margin-top: 14px;
+}
+.start-btns .big-btn {
+  grid-column: 1 / -1;
+  margin-top: 0;
+}
+.start-btns .dex-btn {
+  width: 100%;
+}
+.dex-btn {
+  min-height: 52px;
+  padding: 10px 26px;
+  border: 2.5px solid var(--ink);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 900;
+  box-shadow: 3px 3px 0 var(--ink);
+  touch-action: manipulation;
+}
+.dex-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+#dexOverlay,
+#dungeonOverlay,
+#helpOverlay,
+#settingsOverlay,
+#termsOverlay,
+#privacyOverlay,
+#contactOverlay,
+#dataOverlay {
+  z-index: 14;
+  justify-content: flex-start;
+  overflow-y: auto;
+  background: linear-gradient(
+    180deg,
+    rgba(29, 24, 48, 0.97),
+    rgba(29, 24, 48, 0.99)
+  );
+}
+/* help is long: keep the back button pinned at the top while scrolling */
+#helpOverlay .shop-nav,
+#dexOverlay .shop-nav {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  padding: 4px 0;
+}
+/* help: numbered reading sections in one panel, not badge chips */
+.help-body {
+  width: min(560px, 100%);
+  margin: 14px 0 6px;
+  text-align: left;
+  background: var(--panel);
+  color: var(--ink);
+  border: 2.5px solid var(--ink);
+  border-radius: 18px;
+  box-shadow: 3px 3px 0 var(--ink);
+  padding: 6px 18px 14px;
+}
+.help-sec {
+  padding: 14px 0 4px;
+}
+.help-sec + .help-sec {
+  border-top: 2px dashed rgba(27, 27, 24, 0.18);
+}
+.help-sec h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 8px;
+  font-size: 17px;
+  font-weight: 900;
+}
+.help-num {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  background: var(--lime);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 22px;
+  text-align: center;
+}
+.help-body p,
+.help-body li {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.65;
+  color: #3d3a2e;
+  word-break: keep-all;
+}
+.help-body p {
+  margin: 0 0 9px;
+}
+.help-body ul {
+  margin: 0 0 9px;
+  padding-left: 18px;
+}
+.help-body li {
+  margin-bottom: 3px;
+}
+.help-body b {
+  color: var(--ink);
+  font-weight: 900;
+}
+
+/* 도움말: 그림 카드로 한눈에 — 흐름/직업/던전을 이미지로 보여준다 */
+.help-flow {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 2px 0 10px;
+}
+.help-step {
+  position: relative;
+  text-align: center;
+  background: #f6f4ea;
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  padding: 10px 6px 9px;
+}
+.help-step img {
+  height: 56px;
+  width: auto;
+  max-width: 100%;
+  margin: 0 auto;
+}
+.help-step .step-time {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 10.5px;
+  font-weight: 900;
+  background: var(--ink);
+  color: var(--lime);
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.help-step b {
+  display: block;
+  margin-top: 5px;
+  font-size: 13px;
+  line-height: 1.3;
+  word-break: keep-all;
+}
+.help-step span.desc {
+  display: block;
+  margin-top: 3px;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: #555243;
+  word-break: keep-all;
+}
+.help-step:not(:last-child)::after {
+  content: "›";
+  position: absolute;
+  right: -9px;
+  top: 38px;
+  z-index: 2;
+  font-size: 20px;
+  font-weight: 900;
+  color: #7fb80e;
+}
+.help-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 2px 0 10px;
+}
+.help-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #f6f4ea;
+  border: 2px solid rgba(27, 27, 24, 0.16);
+  border-radius: 14px;
+  padding: 8px 12px;
+}
+.help-row .row-badge {
+  flex: none;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 6px;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  background: var(--lime);
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 900;
+}
+.help-row .row-badge.pink {
+  background: #ff9ec7;
+}
+.help-row .row-badge.gold {
+  background: #ffd23e;
+}
+.help-row .row-badge.mint {
+  background: #2ee6a8;
+}
+.help-row .row-badge.violet {
+  background: #c9a7ff;
+}
+.help-row .row-badge.auto {
+  border-radius: 999px;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+.help-row p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.help-jobs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 8px;
+  margin: 2px 0 10px;
+}
+.help-job {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  height: 100%;
+  background: #f6f4ea;
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  padding: 10px 8px 11px;
+}
+.help-job img {
+  height: 64px;
+  width: auto;
+}
+.help-job .job-name2 {
+  margin-top: 5px;
+  font-size: 15.5px;
+  font-weight: 900;
+}
+.help-job .job-weapon2 {
+  margin-top: 3px;
+  font-size: 11px;
+  font-weight: 900;
+  padding: 2px 9px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+}
+.help-job[data-job="warrior"] .job-weapon2 {
+  background: #ffd23e;
+}
+.help-job[data-job="archer"] .job-weapon2 {
+  background: #2ee6a8;
+}
+.help-job[data-job="mage"] .job-weapon2 {
+  background: #c9a7ff;
+}
+.help-job[data-job="bomber"] .job-weapon2 {
+  background: #ff9d3c;
+}
+.help-job p {
+  margin: 7px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.help-job .def-chip {
+  margin-top: auto;
+  padding-top: 8px;
+  font-size: 11.5px;
+  font-weight: 900;
+  color: #3d3a2e;
+}
+.help-job .def-chip b {
+  background: var(--lime);
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  padding: 2px 9px;
+}
+.help-duns {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 2px 0 10px;
+}
+.help-dun {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  background: #f6f4ea;
+  border: 2px solid rgba(27, 27, 24, 0.16);
+  border-left: 7px solid var(--lime);
+  border-radius: 14px;
+  padding: 7px 12px 7px 9px;
+}
+.help-dun img {
+  flex: none;
+  height: 46px;
+  width: 52px;
+  object-fit: contain;
+}
+.help-dun .dun-main {
+  min-width: 0;
+}
+.help-dun b {
+  font-size: 14.5px;
+}
+.help-dun p {
+  margin: 1px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.help-dun .dun-order {
+  flex: none;
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 900;
+  color: #7a7663;
+  white-space: nowrap;
+}
+.help-duo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 2px 0 10px;
+}
+.help-mini {
+  text-align: center;
+  background: #f6f4ea;
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  padding: 11px 9px 10px;
+}
+.help-mini img {
+  height: 52px;
+  width: auto;
+  max-width: 100%;
+  margin: 0 auto;
+}
+.help-mini b {
+  display: block;
+  margin-top: 6px;
+  font-size: 14px;
+}
+.help-mini p {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.help-formula {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 2px 0 10px;
+}
+.help-formula span {
+  font-size: 12.5px;
+  font-weight: 900;
+  background: var(--ink);
+  color: #fff;
+  padding: 5px 12px;
+  border-radius: 999px;
+}
+.help-formula b {
+  color: #ffd23e;
+}
+@media (max-width: 480px) {
+  .help-body {
+    padding: 4px 12px 10px;
+  }
+  .help-flow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .help-step:not(:last-child)::after {
+    display: none;
+  }
+  .help-step img {
+    height: 50px;
+  }
+  .help-job img {
+    height: 56px;
+  }
+  .help-duo {
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+}
+/* settings + policy docs */
+.settings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(460px, 100%);
+  margin-top: 16px;
+  text-align: left;
+}
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  height: 62px;
+  min-height: 62px;
+  padding: 0 16px;
+  background: var(--panel);
+  color: var(--ink);
+  border: 2.5px solid var(--ink);
+  border-radius: 16px;
+  box-shadow: 3px 3px 0 var(--ink);
+  font-size: 16px;
+  font-weight: 900;
+  text-align: left;
+  touch-action: manipulation;
+}
+button.settings-row:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+.settings-row .row-arrow {
+  color: #7fb80e;
+  font-size: 20px;
+  line-height: 1;
+}
+.settings-group {
+  margin: 12px 4px 0;
+  font-size: 12.5px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #cfc8e8;
+}
+.settings-group:first-child {
+  margin-top: 0;
+}
+.settings-row .row-value {
+  flex: none;
+  font-size: 14.5px;
+  font-weight: 800;
+  color: #555243;
+  font-variant-numeric: tabular-nums;
+}
+.settings-foot {
+  margin: 16px 0 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: #cfc8e8;
+}
+.sound-toggle {
+  flex: none;
+  position: relative;
+  width: 52px;
+  height: 30px;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  background: var(--lime);
+  box-shadow: 2px 2px 0 var(--ink);
+  touch-action: manipulation;
+  transition: background 0.2s;
+  cursor: pointer;
+}
+.sound-toggle::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--ink);
+  transition: transform 0.2s;
+}
+.sound-toggle[aria-pressed="true"]::after {
+  transform: translateX(22px);
+}
+.sound-toggle.off, .sound-toggle[aria-pressed="false"] {
+  background: #d8d3bd;
+}
+
+.doc-body {
+  width: min(560px, 100%);
+  margin-top: 14px;
+  text-align: left;
+  background: var(--panel);
+  color: var(--ink);
+  border: 2.5px solid var(--ink);
+  border-radius: 18px;
+  box-shadow: 3px 3px 0 var(--ink);
+  padding: 18px 18px 8px;
+}
+.doc-body h2 {
+  margin: 16px 0 6px;
+  font-size: 16px;
+  font-weight: 900;
+}
+.doc-body h2:first-child {
+  margin-top: 2px;
+}
+.doc-body p,
+.doc-body li {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.65;
+  color: #3d3a2e;
+  word-break: keep-all;
+}
+.doc-body p {
+  margin: 0 0 10px;
+}
+.doc-body ul {
+  margin: 0 0 10px;
+  padding-left: 18px;
+}
+.doc-body .doc-note {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.dex-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: min(640px, 100%);
+  margin-top: 14px;
+  padding-bottom: 6px;
+}
+.dex-card {
+  background: var(--panel);
+  color: var(--ink);
+  border: 2.5px solid var(--ink);
+  border-radius: 18px;
+  box-shadow: 3px 3px 0 var(--ink);
+  padding: 12px 10px 11px;
+  text-align: center;
+}
+.dex-card.boss {
+  box-shadow: 3px 3px 0 var(--lime);
+}
+.dex-card img {
+  height: 72px;
+  width: auto;
+  margin: 0 auto;
+  display: block;
+}
+.dex-card.boss img {
+  height: 84px;
+}
+.dex-name {
+  display: block;
+  margin-top: 6px;
+  font-size: 16px;
+  font-weight: 900;
+}
+.dex-tag {
+  display: inline-block;
+  margin-top: 3px;
+  font-size: 10.5px;
+  font-weight: 900;
+  padding: 1.5px 9px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--lime);
+}
+.dex-card.boss .dex-tag {
+  background: #ffd23e;
+}
+.dex-desc {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: #555243;
+  word-break: keep-all;
+}
+.dex-ability {
+  display: block;
+  margin-top: 5px;
+  font-size: 11.5px;
+  font-weight: 900;
+  line-height: 1.4;
+  word-break: keep-all;
+}
+/* 도감 탭: 몬스터 / 스킬. 스크롤해도 탭이 위에 붙어 있게 한다 */
+.dex-tabs {
+  position: sticky;
+  top: 50px;
+  z-index: 2;
+  display: flex;
+  gap: 8px;
+  width: min(640px, 100%);
+  margin-top: 12px;
+  padding: 6px;
+  background: rgba(29, 24, 48, 0.96);
+  border: 2.5px solid rgba(233, 228, 255, 0.4);
+  border-radius: 999px;
+}
+.dex-tab {
+  flex: 1;
+  min-height: 46px;
+  border: 2.5px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: #cfc8e8;
+  font-size: 16.5px;
+  font-weight: 900;
+  touch-action: manipulation;
+}
+.dex-tab[aria-selected="true"] {
+  background: var(--lime);
+  color: var(--ink);
+  border-color: var(--ink);
+  box-shadow: 2.5px 2.5px 0 var(--ink);
+}
+.dex-pane {
+  width: min(640px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.dex-pane[hidden] {
+  display: none;
+}
+.dex-pane .dex-grid {
+  width: 100%;
+}
+/* 스킬 도감: 직업별 판 안에 번호 배지 + 이름·설명 + 쿨타임 */
+.skill-dex {
+  width: 100%;
+  margin-top: 14px;
+  padding-bottom: 6px;
+  text-align: left;
+}
+.skill-job {
+  background: var(--panel);
+  color: var(--ink);
+  border: 2.5px solid var(--ink);
+  border-radius: 18px;
+  box-shadow: 3px 3px 0 var(--ink);
+  padding: 12px 14px 6px;
+  margin-bottom: 12px;
+}
+.skill-job-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 8px;
+  border-bottom: 2px dashed rgba(27, 27, 24, 0.18);
+}
+.skill-job-head img {
+  height: 52px;
+  width: auto;
+}
+.skill-job-head .sj-name {
+  font-size: 18px;
+  font-weight: 900;
+}
+.skill-job-head .sj-weapon {
+  font-size: 11px;
+  font-weight: 900;
+  padding: 2px 9px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+}
+.skill-job[data-job="warrior"] .sj-weapon {
+  background: #ffd23e;
+}
+.skill-job[data-job="archer"] .sj-weapon {
+  background: #2ee6a8;
+}
+.skill-job[data-job="mage"] .sj-weapon {
+  background: #c9a7ff;
+}
+.skill-job[data-job="bomber"] .sj-weapon {
+  background: #ff9d3c;
+}
+.skill-job[data-job="common"] .sj-weapon {
+  background: #ff9ec7;
+}
+.skill-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+}
+.skill-row + .skill-row {
+  border-top: 1.5px dashed rgba(27, 27, 24, 0.14);
+}
+.skill-num {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14.5px;
+  font-weight: 900;
+  background: var(--lime);
+}
+.skill-job[data-job="warrior"] .skill-num {
+  background: #ffd23e;
+}
+.skill-job[data-job="archer"] .skill-num {
+  background: #2ee6a8;
+}
+.skill-job[data-job="mage"] .skill-num {
+  background: #c9a7ff;
+}
+.skill-job[data-job="bomber"] .skill-num {
+  background: #ff9d3c;
+}
+.skill-job[data-job="common"] .skill-num {
+  background: #ff9ec7;
+}
+.skill-num.auto {
+  width: auto;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  letter-spacing: 0.03em;
+}
+.skill-main {
+  flex: 1;
+  min-width: 0;
+}
+.skill-main b {
+  font-size: 14.5px;
+  font-weight: 900;
+}
+.skill-main .skill-kind {
+  margin-left: 6px;
+  font-size: 10px;
+  font-weight: 900;
+  padding: 1.5px 7px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: #fff;
+  vertical-align: 1px;
+}
+/* 카드 도감 설명은 <span class="card-desc"> 안에 적혀 있다.
+     줄을 내리고 싶은 자리에 <br />를 넣거나 옮기면 그대로 줄바꿈된다. */
+.skill-main p,
+.skill-main .card-desc {
+  display: block;
+  margin: 2px 0 0;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: #555243;
+  word-break: keep-all;
+}
+.skill-cd {
+  flex: none;
+  font-size: 11px;
+  font-weight: 900;
+  color: #3d3a2e;
+  background: #f6f4ea;
+  border: 1.5px solid rgba(27, 27, 24, 0.3);
+  border-radius: 999px;
+  padding: 3px 9px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.skill-dex-note {
+  margin: 2px 2px 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.6;
+  color: #cfc8e8;
+  word-break: keep-all;
+  text-align: center;
+}
+/* 카드 도감: 레벨업 카드 아이콘(카드 색 그대로) + 설명 + 상한 알약 */
+.card-icon {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  border: 2.5px solid var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 19px;
+  font-weight: 900;
+  line-height: 1;
+}
+/* 상한 뱃지는 너비를 하나로 맞춰 오른쪽 줄이 가지런하게 서게 하고,
+     '범위 최대' 같은 말 아래 줄에 숫자가 오도록 <br />로 나눠 적는다.
+     뱃지 안에서도 <br /> 위치를 옮기면 줄바꿈이 바뀐다. */
+.card-cap {
+  flex: none;
+  width: 86px;
+  align-self: center;
+  font-size: 11px;
+  font-weight: 900;
+  color: #3d3a2e;
+  background: #f6f4ea;
+  border: 1.5px solid rgba(27, 27, 24, 0.3);
+  border-radius: 14px;
+  padding: 5px 6px;
+  text-align: center;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+}
+/* 바람 걸음처럼 상한이 두 개인 뱃지는 네 줄이라 간격을 살짝 좁힌다 */
+.card-cap-multi {
+  line-height: 1.32;
+  padding: 4px 6px;
+}
+@media (max-width: 420px) {
+  .dex-tab {
+    font-size: 15px;
+  }
+  .card-icon {
+    width: 34px;
+    height: 34px;
+    font-size: 17px;
+  }
+  .card-cap {
+    width: 78px;
+    font-size: 10.5px;
+    padding: 4px 5px;
+  }
+  .card-cap-multi {
+    padding: 3px 5px;
+  }
+}
+/* 던전 상자 높이 통일: 모든 행을 같은 높이로 맞추고, 설명은 두 줄
+     자리를 미리 잡아 잠긴 상자와 열린 상자 높이가 어긋나지 않게 한다 */
+.dungeon-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 10px;
+  width: min(640px, 100%);
+  margin-top: 16px;
+}
+.dungeon-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border: 2.5px solid rgba(233, 228, 255, 0.45);
+  border-radius: 20px;
+  background: rgba(20, 16, 38, 0.72);
+  color: #e9e4ff;
+  padding: 14px 10px 12px;
+  text-align: center;
+  touch-action: manipulation;
+}
+.dungeon-card .dun-imgs {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 2px;
+  width: 100%;
+  min-height: 64px;
+}
+.dungeon-card .dun-imgs img {
+  height: 52px;
+  width: auto;
+  max-width: 32%;
+  object-fit: contain;
+}
+.dungeon-name {
+  display: block;
+  margin-top: 8px;
+  font-size: 19px;
+  font-weight: 900;
+}
+.dungeon-desc {
+  display: block;
+  margin-top: 5px;
+  margin-bottom: 7px;
+  min-height: 36px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+  opacity: 0.88;
+  word-break: keep-all;
+}
+.dungeon-card[data-dungeon="field"] {
+  border-top: 7px solid #9d6bff;
+}
+.dungeon-card[data-dungeon="pirate"] {
+  border-top: 7px solid #38bdf8;
+}
+.dungeon-card[data-dungeon="zombie"] {
+  border-top: 7px solid #84cc16;
+}
+.dungeon-card[data-dungeon="volcano"] {
+  border-top: 7px solid #ff7a1a;
+}
+.dungeon-card[data-dungeon="shoe"] {
+  border-top: 7px solid #ffd23e;
+}
+.dungeon-card.selected {
+  background: var(--panel);
+  color: var(--ink);
+  border-color: var(--ink);
+  box-shadow: 4px 4px 0 var(--lime);
+  transform: translateY(-3px);
+}
+.dungeon-check {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  background: var(--lime);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 22px;
+  opacity: 0;
+  transform: scale(0.5);
+}
+.dungeon-card.selected .dungeon-check {
+  opacity: 1;
+  transform: scale(1);
+}
+.dungeon-diff {
+  display: inline-block;
+  margin-top: auto;
+  padding: 2px 8px;
+  border: 1.5px solid rgba(233, 228, 255, 0.55);
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 900;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.dungeon-card.selected .dungeon-diff {
+  border-color: rgba(27, 27, 24, 0.45);
+}
+.dungeon-lock-msg {
+  min-height: 22px;
+  margin: 10px 0 0;
+  color: #ffd9ec;
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1.45;
+  word-break: keep-all;
+}
+/* 잠긴 던전: 쇠사슬 두 줄이 X자로 감기고 가운데 귀여운 자물쇠 */
+.dungeon-card.locked,
+.dungeon-card.unlocking {
+  cursor: not-allowed;
+}
+.dungeon-card.locked .dun-imgs,
+.dungeon-card.locked .dungeon-diff {
+  filter: saturate(0.42) brightness(0.68);
+  opacity: 0.72;
+}
+.dungeon-card.locked .dun-imgs {
+  visibility: hidden;
+}
+.dungeon-card.locked .dungeon-desc,
+.dungeon-card.unlocking .dungeon-desc {
+  display: none;
+}
+.dungeon-card.locked .dungeon-name,
+.dungeon-card.unlocking .dungeon-name {
+  position: relative;
+  z-index: 4;
+  margin: 58px auto 0;
+  width: fit-content;
+  padding: 1px 10px;
+  border-radius: 999px;
+  background: rgba(20, 16, 38, 0.82);
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+}
+.dungeon-card.unlocking .dun-imgs {
+  animation: unlock-reveal 1.45s ease-out forwards;
+}
+@keyframes unlock-reveal {
+  0%,
+  35% {
+    opacity: 0.18;
+    filter: saturate(0.4) brightness(0.7);
+  }
+  100% {
+    opacity: 1;
+    filter: none;
+  }
+}
+.dungeon-card.locked::before,
+.dungeon-card.locked::after,
+.dungeon-card.unlocking::before,
+.dungeon-card.unlocking::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  left: -20%;
+  top: 39%;
+  width: 140%;
+  height: 24px;
+  pointer-events: none;
+  background: repeating-radial-gradient(
+    ellipse 13px 9px at 50% 50%,
+    transparent 0 5px,
+    #f4f1df 6px 8px,
+    #6b675a 9px 11px,
+    transparent 12px
+  );
+  background-size: 25px 19px;
+  background-repeat: repeat-x;
+  filter: drop-shadow(0 2px 1px rgba(0, 0, 0, 0.55));
+}
+.dungeon-card.locked::before {
+  transform: rotate(25deg);
+}
+.dungeon-card.locked::after {
+  transform: rotate(-25deg);
+}
+.dungeon-lock {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  right: 0;
+  top: 13px;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  pointer-events: none;
+}
+.dungeon-card.locked .dungeon-lock,
+.dungeon-card.unlocking .dungeon-lock {
+  display: flex;
+}
+.lock-shackle {
+  width: 40px;
+  height: 35px;
+  margin-bottom: -9px;
+  border: 8px solid #e9e4ff;
+  border-bottom: 0;
+  border-radius: 999px 999px 0 0;
+  filter: drop-shadow(0 2px 1px rgba(0, 0, 0, 0.5));
+  transform-origin: 8px 100%;
+}
+.lock-body {
+  position: relative;
+  width: 60px;
+  height: 48px;
+  border: 3px solid var(--ink);
+  border-radius: 15px;
+  background: linear-gradient(145deg, #ffe98a, #ffd23e 55%, #ffab5e);
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.45);
+}
+.lock-body::before,
+.lock-body::after {
+  content: "";
+  position: absolute;
+  top: 25px;
+  width: 10px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(255, 107, 181, 0.75);
+}
+.lock-body::before {
+  left: 7px;
+}
+.lock-body::after {
+  right: 7px;
+}
+.lock-keyhole {
+  position: absolute;
+  left: 50%;
+  top: 13px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--ink);
+  transform: translateX(-50%);
+}
+.lock-keyhole::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 9px;
+  width: 7px;
+  height: 14px;
+  border-radius: 0 0 5px 5px;
+  background: var(--ink);
+  transform: translateX(-50%);
+}
+.lock-text {
+  margin-top: 8px;
+  padding: 2px 10px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 900;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+.dungeon-card.locked-shake {
+  animation: dungeon-locked-shake 0.38s ease-in-out;
+}
+@keyframes dungeon-locked-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-5px) rotate(-0.6deg);
+  }
+  55% {
+    transform: translateX(5px) rotate(0.6deg);
+  }
+  80% {
+    transform: translateX(-3px);
+  }
+}
+/* 해금 순간: 자물쇠 고리가 열리고 쇠사슬이 양쪽으로 풀려 떨어진다 */
+.dungeon-card.unlocking {
+  animation: dungeon-unlock-glow 1.45s ease-out;
+}
+.dungeon-card.unlocking::before {
+  animation: chain-fall-left 1.25s ease-in forwards;
+}
+.dungeon-card.unlocking::after {
+  animation: chain-fall-right 1.25s ease-in forwards;
+}
+.dungeon-card.unlocking .lock-shackle {
+  animation: lock-shackle-open 1.25s ease-out forwards;
+}
+.dungeon-card.unlocking .dungeon-lock {
+  animation: lock-pop-fade 1.45s ease-out forwards;
+}
+.dungeon-card.unlocking .dungeon-lock::before,
+.dungeon-card.unlocking .dungeon-lock::after {
+  content: "✦";
+  position: absolute;
+  color: var(--lime);
+  font-size: 28px;
+  text-shadow: 0 0 12px rgba(185, 230, 46, 0.95);
+  animation: unlock-sparkle 1.2s ease-out forwards;
+}
+.dungeon-card.unlocking .dungeon-lock::before {
+  left: 18%;
+  top: 18%;
+}
+.dungeon-card.unlocking .dungeon-lock::after {
+  right: 16%;
+  top: 28%;
+  color: #ffd9ec;
+  animation-delay: 0.12s;
+}
+@keyframes dungeon-unlock-glow {
+  0% {
+    box-shadow: 0 0 0 rgba(185, 230, 46, 0);
+  }
+  35% {
+    box-shadow:
+      0 0 0 5px rgba(185, 230, 46, 0.75),
+      0 0 34px rgba(185, 230, 46, 0.8);
+  }
+  100% {
+    box-shadow: 4px 4px 0 var(--lime);
+  }
+}
+@keyframes chain-fall-left {
+  0% {
+    transform: rotate(25deg) translateY(0);
+    opacity: 1;
+  }
+  35% {
+    transform: rotate(18deg) translateY(8px);
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(8deg) translate(-34px, 92px);
+    opacity: 0;
+  }
+}
+@keyframes chain-fall-right {
+  0% {
+    transform: rotate(-25deg) translateY(0);
+    opacity: 1;
+  }
+  35% {
+    transform: rotate(-18deg) translateY(8px);
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(-8deg) translate(34px, 92px);
+    opacity: 0;
+  }
+}
+@keyframes lock-shackle-open {
+  0%,
+  25% {
+    transform: rotate(0);
+  }
+  55%,
+  100% {
+    transform: rotate(-52deg) translate(-3px, -4px);
+  }
+}
+@keyframes lock-pop-fade {
+  0%,
+  35% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  58% {
+    opacity: 1;
+    transform: scale(1.14) rotate(-3deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.82) translateY(24px) rotate(7deg);
+  }
+}
+@keyframes unlock-sparkle {
+  0% {
+    opacity: 0;
+    transform: scale(0.4) rotate(0);
+  }
+  35% {
+    opacity: 1;
+    transform: scale(1.25) rotate(35deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.7) translateY(-24px) rotate(80deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dungeon-card.locked-shake,
+  .dungeon-card.unlocking,
+  .dungeon-card.unlocking::before,
+  .dungeon-card.unlocking::after,
+  .dungeon-card.unlocking .lock-shackle,
+  .dungeon-card.unlocking .dungeon-lock,
+  .dungeon-card.unlocking .dungeon-lock::before,
+  .dungeon-card.unlocking .dungeon-lock::after,
+  .dungeon-card.unlocking .dun-imgs {
+    animation-duration: 0.01s;
+  }
+}
+@media (max-width: 480px) {
+  .dex-card img {
+    height: 60px;
+  }
+  .dex-card.boss img {
+    height: 70px;
+  }
+  .dungeon-grid {
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .dungeon-card {
+    padding: 9px 8px 9px;
+    border-radius: 17px;
+  }
+  .dungeon-card .dun-imgs {
+    min-height: 40px;
+  }
+  .dungeon-card .dun-imgs img {
+    height: 40px;
+  }
+  .dungeon-name {
+    margin-top: 4px;
+    font-size: 17px;
+  }
+  .dungeon-desc {
+    margin-top: 3px;
+    margin-bottom: 5px;
+    min-height: 30px;
+    font-size: 11px;
+    line-height: 1.35;
+  }
+  .dungeon-diff {
+    margin-top: auto;
+    padding: 1px 7px;
+    font-size: 10px;
+  }
+  .dungeon-lock {
+    top: 8px;
+  }
+  .lock-shackle {
+    width: 34px;
+    height: 29px;
+    border-width: 7px;
+    margin-bottom: -8px;
+  }
+  .lock-body {
+    width: 52px;
+    height: 42px;
+    border-radius: 13px;
+  }
+  .lock-body::before,
+  .lock-body::after {
+    top: 22px;
+  }
+  .lock-keyhole {
+    top: 10px;
+    width: 11px;
+    height: 11px;
+  }
+  .lock-text {
+    margin-top: 6px;
+    font-size: 10.5px;
+  }
+  .dungeon-lock-msg {
+    min-height: 19px;
+    margin-top: 7px;
+    font-size: 12.5px;
+  }
+  .dungeon-card.locked .dungeon-name,
+  .dungeon-card.unlocking .dungeon-name {
+    margin-top: 50px;
+  }
+  #dungeonOverlay .over-btns {
+    margin-top: 10px;
+  }
+}
+/* ---------- coin shop + my page ---------- */
+.shop-btn {
+  background: #ffd23e;
+}
+.my-btn {
+  background: #c9a7ff;
+}
+#shopOverlay,
+#myOverlay {
+  z-index: 14;
+  justify-content: flex-start;
+  overflow-y: auto;
+  background: linear-gradient(
+    180deg,
+    rgba(29, 24, 48, 0.9),
+    rgba(29, 24, 48, 0.97)
+  );
+}
+/* shop: head (nav + title + balance) stays fixed up to the coin
+     balance; the equipped preview, message and product list drag-scroll */
+#shopOverlay {
+  overflow: hidden;
+  padding-bottom: 0;
+}
+#shopOverlay .shop-head {
+  flex: none;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+#shopOverlay .shop-head > * {
+  max-width: 100%;
+}
+/* 화면 규칙: 돌아가기 등 이동 버튼은 화면 상단(.shop-nav)에 둔다.
+     새 화면을 추가할 때도 하단이 아니라 상단에 넣을 것. */
+.shop-nav {
+  width: min(640px, 100%);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.shop-nav-btn {
+  min-height: 40px;
+  padding: 7px 16px;
+  border: 2.5px solid var(--ink);
+  border-radius: 999px;
+  color: var(--ink);
+  font-size: 14.5px;
+  font-weight: 900;
+  box-shadow: 2.5px 2.5px 0 var(--ink);
+  touch-action: manipulation;
+  white-space: nowrap;
+}
+.shop-nav-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+.shop-nav-btn.back {
+  background: var(--lime);
+}
+.shop-nav-btn.my {
+  background: #c9a7ff;
+}
+.shop-nav-btn.shop {
+  background: #ffd23e;
+}
+#shopOverlay .shop-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 12px;
+  padding: 2px 4px
+    calc(
+      18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))
+    );
+  border-top: 1.5px solid rgba(233, 228, 255, 0.22);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(185, 230, 46, 0.65) transparent;
+}
+#shopOverlay .shop-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+#shopOverlay .shop-scroll::-webkit-scrollbar-thumb {
+  background: rgba(185, 230, 46, 0.65);
+  border-radius: 99px;
+}
+#shopOverlay .shop-scroll .shop-msg {
+  margin-top: 2px;
+  text-align: center;
+}
+#shopOverlay .shop-scroll .shop-msg:empty {
+  display: none;
+}
+#shopOverlay .shop-scroll .shop-equip-strip {
+  margin-top: 8px;
+}
+.shop-balance {
+  margin-top: 10px;
+}
+.shop-msg {
+  margin: 9px 0 0;
+  min-height: 20px;
+  font-size: 13.5px;
+  font-weight: 900;
+  color: var(--lime);
+  word-break: keep-all;
+}
+.shop-equip-strip {
+  margin-top: 6px;
+  width: min(640px, 100%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(20, 16, 38, 0.78);
+  border: 2px solid rgba(255, 210, 62, 0.55);
+  border-radius: 18px;
+  padding: 9px 14px;
+  text-align: left;
+}
+.shop-equip-strip .equip-preview {
+  position: relative;
+  flex: none;
+  width: 86px;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.shop-equip-strip .equip-preview img {
+  height: 52px;
+  width: auto;
+  max-width: 84px;
+}
+.shop-equip-strip .equip-preview img.jibbit-ov {
+  position: absolute;
+  width: 34px;
+  height: auto;
+  right: 2px;
+  top: -4px;
+  filter: drop-shadow(1.5px 1.5px 0 rgba(8, 6, 18, 0.55));
+}
+.shop-equip-strip .equip-text {
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.55;
+  color: #cfc8e8;
+  word-break: keep-all;
+}
+.shop-equip-strip .equip-text b {
+  color: #fff;
+}
+.shop-section {
+  width: min(640px, 100%);
+  margin-top: 18px;
+  text-align: left;
+}
+.shop-section > h2 {
+  margin: 0 0 4px;
+  font-size: 19px;
+  font-weight: 900;
+  color: #fff;
+}
+.shop-section > h2 .hl {
+  color: var(--lime);
+}
+.shop-section > p {
+  margin: 0 0 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #cfc8e8;
+  word-break: keep-all;
+}
+/* product boxes: every row the same height, name/desc slots reserved,
+     buy button pinned to the bottom so its position never shifts */
+.shop-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  grid-auto-rows: 1fr;
+}
+.shop-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--panel);
+  color: var(--ink);
+  border: 2.5px solid var(--ink);
+  border-radius: 18px;
+  box-shadow: 3px 3px 0 var(--ink);
+  padding: 11px 10px 12px;
+  text-align: center;
+  min-width: 0;
+}
+.shop-card.equipped {
+  box-shadow:
+    3px 3px 0 var(--lime),
+    0 0 0 2.5px var(--lime);
+}
+.shop-preview {
+  flex: none;
+  position: relative;
+  height: 66px;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: radial-gradient(circle at 50% 78%, #e9e4ff, #f6f4ea 72%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.shop-preview img {
+  height: 56px;
+  width: auto;
+  max-width: 90%;
+}
+.shop-preview img.pv-jibbit-item {
+  height: 60px;
+}
+.shop-preview .pv-foot {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+}
+.shop-preview .pv-foot.a {
+  left: 26%;
+  bottom: 8px;
+  transform: rotate(-14deg);
+}
+.shop-preview .pv-foot.b {
+  right: 24%;
+  top: 10px;
+  transform: rotate(12deg);
+}
+.shop-name {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 8px;
+  min-height: 1.2em;
+  font-size: 15.5px;
+  font-weight: 900;
+  line-height: 1.2;
+  word-break: keep-all;
+}
+.shop-desc {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 4px 0 10px;
+  min-height: calc(1.45em * 2);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: #555243;
+  word-break: keep-all;
+}
+.shop-buy {
+  margin-top: auto;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 2.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--lime);
+  color: var(--ink);
+  font-size: 14.5px;
+  font-weight: 900;
+  box-shadow: 2.5px 2.5px 0 var(--ink);
+  touch-action: manipulation;
+  font-variant-numeric: tabular-nums;
+}
+.shop-buy:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+.shop-buy.owned {
+  background: #fff;
+}
+.shop-buy.equipped {
+  background: #ffd23e;
+}
+.shop-buy:disabled {
+  background: #d8d3bd;
+  color: #7a7663;
+  box-shadow: 2.5px 2.5px 0 rgba(27, 27, 24, 0.45);
+  cursor: not-allowed;
+}
+.shop-card .shop-buy {
+  flex: none;
+  height: 44px;
+  white-space: nowrap;
+}
+.upg-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.upg-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 88px;
+  background: var(--panel);
+  color: var(--ink);
+  border: 2.5px solid var(--ink);
+  border-radius: 18px;
+  box-shadow: 3px 3px 0 var(--ink);
+  padding: 11px 12px;
+}
+.upg-icon {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  border: 2.5px solid var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 23px;
+  font-weight: 900;
+}
+.upg-main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.upg-name {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  flex-wrap: wrap;
+  font-size: 16px;
+  font-weight: 900;
+}
+.upg-stage {
+  font-size: 12px;
+  font-weight: 900;
+  color: #7fb80e;
+  font-variant-numeric: tabular-nums;
+}
+.upg-effect {
+  display: block;
+  margin-top: 2px;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #555243;
+  word-break: keep-all;
+}
+.upg-pips {
+  display: flex;
+  gap: 3px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+.upg-pips i {
+  width: 11px;
+  height: 7px;
+  border-radius: 99px;
+  border: 1.5px solid var(--ink);
+  background: #fff;
+}
+.upg-pips i.on {
+  background: var(--lime);
+}
+.upg-buy {
+  flex: none;
+  width: 104px;
+  height: 60px;
+  margin-top: 0;
+  line-height: 1.3;
+}
+@media (max-width: 480px) {
+  .start-btns {
+    gap: 8px;
+  }
+  .dex-btn {
+    min-height: 48px;
+    padding: 9px 18px;
+    font-size: 15.5px;
+  }
+  .upg-row {
+    gap: 9px;
+    padding: 10px;
+    min-height: 98px;
+  }
+  #shopOverlay .upg-effect {
+    min-height: calc(1.4em * 2);
+  }
+  .upg-icon {
+    width: 40px;
+    height: 40px;
+    font-size: 20px;
+    border-radius: 12px;
+  }
+  .upg-buy {
+    width: 92px;
+    font-size: 13.5px;
+  }
+  .shop-buy {
+    font-size: 13px;
+    padding: 8px 6px;
+    white-space: nowrap;
+  }
+  .shop-name {
+    font-size: 14.5px;
+  }
+}
+/* my page */
+.my-profile {
+  margin-top: 14px;
+  width: min(640px, 100%);
+  background: var(--panel);
+  color: var(--ink);
+  border: 2.5px solid var(--ink);
+  border-radius: 20px;
+  box-shadow: 4px 4px 0 var(--lime);
+  padding: 14px;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  text-align: left;
+}
+.my-profile .my-char-img {
+  flex: none;
+  height: 112px;
+  width: auto;
+}
+.my-profile .my-who {
+  min-width: 0;
+}
+.my-profile .my-char-name {
+  display: block;
+  font-size: 21px;
+  font-weight: 900;
+  line-height: 1.15;
+  word-break: keep-all;
+}
+.my-profile .my-job {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 7px;
+  font-size: 13.5px;
+  font-weight: 900;
+  background: var(--ink);
+  color: #fff;
+  padding: 4px 13px;
+  border-radius: 999px;
+}
+.my-profile .my-job .job-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  flex: none;
+}
+.my-equip {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #555243;
+}
+.my-equip b {
+  color: var(--ink);
+}
+.my-equip .my-slip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.my-equip .my-slip .slip-wrap {
+  position: relative;
+  flex: none;
+  width: 58px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.my-equip .my-slip .slip-wrap img {
+  height: 36px;
+  width: auto;
+  max-width: 56px;
+}
+.my-equip .my-slip .slip-wrap img.jibbit-ov {
+  position: absolute;
+  width: 24px;
+  height: auto;
+  right: -2px;
+  top: -6px;
+}
+.my-stats {
+  margin-top: 12px;
+  width: min(640px, 100%);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.my-stat {
+  background: rgba(20, 16, 38, 0.78);
+  border: 2px solid rgba(233, 228, 255, 0.4);
+  border-radius: 16px;
+  padding: 11px 8px;
+}
+.my-stat .num {
+  font-size: 23px;
+  font-weight: 900;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.my-stat.coin .num {
+  color: #ffd23e;
+}
+.my-stat .cap {
+  margin-top: 2px;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #cfc8e8;
+}
+/* 수집 현황: 두 줄로 쌓고, 넘치면 목록 안에서만 가로로 스크롤된다.
+     칩을 누르면 바로 착용, 다시 누르면 해제 (상점 장착 상태와 같은 저장값). */
+.my-collect {
+  display: grid;
+  grid-template-rows: repeat(2, auto);
+  grid-auto-flow: column;
+  grid-auto-columns: max-content;
+  justify-items: start;
+  gap: 7px;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y;
+  padding: 3px 3px 9px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(185, 230, 46, 0.65) transparent;
+}
+.my-collect::-webkit-scrollbar {
+  height: 5px;
+}
+.my-collect::-webkit-scrollbar-thumb {
+  background: rgba(185, 230, 46, 0.65);
+  border-radius: 99px;
+}
+.collect-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 900;
+  background: var(--panel);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 5px 12px 5px 8px;
+  min-height: 44px;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+.collect-chip:active {
+  transform: scale(0.97);
+}
+.collect-chip svg {
+  width: 19px;
+  height: 19px;
+  flex: none;
+}
+.collect-chip img {
+  height: 28px;
+  width: auto;
+  max-width: 44px;
+  flex: none;
+}
+.collect-chip .eq {
+  font-size: 10.5px;
+  background: #ffd23e;
+  border: 1.5px solid var(--ink);
+  border-radius: 99px;
+  padding: 1px 7px;
+}
+.my-empty {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #cfc8e8;
+  word-break: keep-all;
+}
+.my-upg-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--panel);
+  color: var(--ink);
+  border: 2.5px solid var(--ink);
+  border-radius: 16px;
+  box-shadow: 3px 3px 0 var(--ink);
+  padding: 10px 12px;
+  margin-bottom: 9px;
+}
+.my-upg-row .upg-main {
+  text-align: left;
+}
+@media (max-width: 480px) {
+  .my-profile {
+    gap: 10px;
+    padding: 12px;
+  }
+  .my-profile .my-char-img {
+    height: 92px;
+  }
+  .my-profile .my-char-name {
+    font-size: 18.5px;
+  }
+}
+/* ---------- ranking (내 기록 + 서버 랭킹 틀) ---------- */
+.rank-btn {
+  background: #ff9ec7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.rank-btn svg {
+  width: 22px;
+  height: 17px;
+  flex: none;
+  filter: drop-shadow(1.5px 1.5px 0 rgba(27, 27, 24, 0.45));
+}
+/* 메인 랭킹 옆 도움말: 설정 안에만 숨지 않게 밖으로 꺼낸 버튼 */
+.help-main-btn {
+  background: #8fe3ff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.help-main-btn svg {
+  width: 21px;
+  height: 21px;
+  flex: none;
+  filter: drop-shadow(1.5px 1.5px 0 rgba(27, 27, 24, 0.45));
+}
+/* 상점처럼 머리(돌아가기·제목·닉네임·점수식)는 고정하고
+     랭킹 리스트만 드래그 스크롤된다 */
+#rankOverlay {
+  z-index: 14;
+  justify-content: flex-start;
+  overflow: hidden;
+  padding-bottom: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(29, 24, 48, 0.94),
+    rgba(29, 24, 48, 0.99)
+  );
+}
+.rank-head {
+  flex: none;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.rank-head > * {
+  max-width: 100%;
+}
+/* 닉네임은 처음 화면에서 정하고, 랭킹에서는 내 이름만 보여준다 */
+.rank-my-nick {
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 18px;
+  border: 2.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  max-width: 100%;
+}
+.rank-my-nick-label {
+  flex: none;
+  font-size: 13px;
+  font-weight: 900;
+  color: #555243;
+  white-space: nowrap;
+}
+.rank-my-nick-name {
+  font-size: 16.5px;
+  font-weight: 900;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rank-nick-note {
+  margin: 8px 0 0;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #cfc8e8;
+  word-break: keep-all;
+  line-height: 1.55;
+}
+.rank-formula {
+  margin-top: 11px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+.rank-formula span {
+  font-size: 12.5px;
+  font-weight: 900;
+  color: #e9e4ff;
+  background: rgba(20, 16, 38, 0.78);
+  border: 1.5px solid rgba(255, 158, 199, 0.55);
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+.rank-formula b {
+  color: #ffd23e;
+}
+.rank-list-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: min(640px, 100%);
+  display: flex;
+  flex-direction: column;
+  margin-top: 14px;
+  text-align: left;
+}
+.rank-cols {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px 8px;
+  font-size: 11.5px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #cfc8e8;
+}
+.rank-cols .c-rank {
+  width: 44px;
+  text-align: center;
+  flex: none;
+}
+.rank-cols .c-name {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.rank-cols .c-score {
+  flex: none;
+  text-align: right;
+}
+/* 리스트만 스크롤: 바깥 화면은 고정, 여기를 드래그하면 행만 움직인다 */
+.rank-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  padding: 2px 4px
+    calc(
+      18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))
+    );
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 158, 199, 0.7) transparent;
+}
+.rank-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+.rank-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 158, 199, 0.7);
+  border-radius: 99px;
+}
+.rank-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.rank-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 74px;
+  background: var(--panel);
+  color: var(--ink);
+  border: 2.5px solid var(--ink);
+  border-radius: 18px;
+  box-shadow: 3px 3px 0 var(--ink);
+  padding: 10px 14px;
+}
+.rank-row.me {
+  background: #f2ffd2;
+  box-shadow:
+    3px 3px 0 var(--lime),
+    0 0 0 2.5px var(--lime);
+}
+.rank-badge {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2.5px solid var(--ink);
+  background: #fff;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+.rank-badge.r1 {
+  background: linear-gradient(160deg, #fff3b0, #ffd23e 60%, #ff9d0a);
+}
+.rank-badge.r2 {
+  background: linear-gradient(160deg, #ffffff, #d9d9e6 60%, #a9a9c4);
+}
+.rank-badge.r3 {
+  background: linear-gradient(160deg, #ffe3c2, #f0a35e 60%, #c96a1e);
+}
+/* 순위 숫자 바로 옆 동그란 캐릭터 얼굴: 얼굴만 정사각형으로
+     잘라둔 그림(rank-face-*.png)을 비율 그대로 동그라미에 채운다 */
+.rank-avatar {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 2.5px solid var(--ink);
+  overflow: hidden;
+  position: relative;
+  background: #fff3b0;
+}
+.rank-avatar[data-char="silver"] {
+  background: #e6dcff;
+}
+.rank-avatar[data-char="boy"] {
+  background: #dbeafe;
+}
+.rank-avatar[data-char="blonde"] {
+  background: #ffd9ec;
+}
+.rank-avatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.rank-avatar.empty {
+  background: transparent;
+  border-style: dashed;
+  border-color: rgba(233, 228, 255, 0.4);
+  color: #9d97bd;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 900;
+}
+.rank-cols .c-avatar {
+  width: 46px;
+  flex: none;
+}
+.rank-main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.rank-name {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  font-size: 16.5px;
+  font-weight: 900;
+  line-height: 1.2;
+}
+.rank-name .nick {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rank-me-badge {
+  flex: none;
+  font-size: 10.5px;
+  font-weight: 900;
+  background: var(--lime);
+  border: 1.5px solid var(--ink);
+  border-radius: 99px;
+  padding: 1px 8px;
+}
+.rank-legacy-badge {
+  flex: none;
+  font-size: 10.5px;
+  font-weight: 900;
+  background: #ffd23e;
+  border: 1.5px solid var(--ink);
+  border-radius: 99px;
+  padding: 1px 8px;
+}
+.rank-meta {
+  display: block;
+  margin-top: 3px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #555243;
+  line-height: 1.45;
+  word-break: keep-all;
+  font-variant-numeric: tabular-nums;
+}
+.rank-meta b {
+  color: var(--ink);
+}
+.rank-score {
+  flex: none;
+  text-align: right;
+}
+.rank-score .score-num {
+  display: block;
+  font-size: 21px;
+  font-weight: 900;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.rank-score .score-cap {
+  display: block;
+  margin-top: 1px;
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: #7a7663;
+}
+.rank-row.empty {
+  background: rgba(20, 16, 38, 0.55);
+  border-color: rgba(233, 228, 255, 0.35);
+  border-style: dashed;
+  box-shadow: none;
+  color: #9d97bd;
+}
+.rank-row.empty .rank-badge {
+  background: transparent;
+  border-color: rgba(233, 228, 255, 0.4);
+  color: #9d97bd;
+}
+.rank-row.empty .rank-name {
+  font-size: 14.5px;
+  color: #9d97bd;
+}
+.rank-row.empty .rank-score .score-num {
+  color: #9d97bd;
+  font-size: 17px;
+}
+.rank-empty-msg {
+  margin: 0 0 10px;
+  padding: 11px 14px;
+  text-align: center;
+  font-size: 13.5px;
+  font-weight: 900;
+  color: var(--ink);
+  background: #ffd23e;
+  border: 2.5px solid var(--ink);
+  border-radius: 16px;
+  box-shadow: 3px 3px 0 var(--ink);
+  word-break: keep-all;
+}
+.rank-empty-msg.hidden {
+  display: none;
+}
+@media (max-width: 480px) {
+  .rank-my-nick {
+    margin-top: 11px;
+    padding: 8px 15px;
+  }
+  .rank-my-nick-name {
+    font-size: 15.5px;
+  }
+  .rank-row {
+    min-height: 70px;
+    padding: 9px 11px;
+    gap: 8px;
+  }
+  .rank-badge {
+    width: 40px;
+    height: 40px;
+    font-size: 16.5px;
+  }
+  .rank-avatar {
+    width: 42px;
+    height: 42px;
+  }
+  .rank-cols .c-rank {
+    width: 40px;
+  }
+  .rank-cols .c-avatar {
+    width: 42px;
+  }
+  .rank-name {
+    font-size: 15.5px;
+  }
+  .rank-meta {
+    font-size: 12px;
+  }
+  .rank-score .score-num {
+    font-size: 19px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  button,
+  .exp-fill,
+  .upgrade-card {
+    transition: none;
+  }
+  .char-card,
+  .char-card .char-check {
+    transition: none;
+  }
+  .char-card.selected {
+    transform: none;
+  }
+}
+
+/* 마이페이지 로그인 뱃지 */
+.login-badge {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  margin-left: 6px;
+}
+.login-badge-google {
+  width: 24px;
+  height: 24px;
+  background: #fff;
+  border-radius: 50%;
+  border: 1.5px solid #e0e0e0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.login-badge-kakao {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.login-badge-guest {
+  font-size: 12px;
+  font-weight: 700;
+  color: rgba(255,255,255,0.55);
+  margin-left: 4px;
+}
+
+/* 설정 > 계정 정보 */
+.settings-account {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.settings-account-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.settings-account-nick {
+  font-size: 15px;
+  font-weight: 900;
+}
+.settings-account-email {
+  font-size: 12px;
+  opacity: 0.6;
+  font-weight: 500;
+}
+
+/* 설정 > 계정 블록 */
+.settings-account-block {
+  width: 100%;
+  min-height: 62px;
+  padding: 12px 16px;
+  background: var(--panel);
+  color: var(--ink);
+  border: 2.5px solid var(--ink);
+  border-radius: 16px;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.sa-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.sa-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.sa-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.sa-email {
+  font-size: 14px;
+  font-weight: 800;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sa-status {
+  font-size: 11.5px;
+  opacity: 0.55;
+  font-weight: 600;
+}
+.sa-logout-btn {
+  flex-shrink: 0;
+  background: rgba(255,255,255,0.1);
+  border: 1.5px solid rgba(255,255,255,0.18);
+  color: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 5px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.sa-logout-btn:active {
+  opacity: 0.7;
+}

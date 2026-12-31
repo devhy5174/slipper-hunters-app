@@ -1,0 +1,63 @@
+import { useState } from "react";
+import type { Screen } from "./types";
+import TitleScreen from "./screens/TitleScreen";
+import StartScreen from "./screens/StartScreen";
+import JobSelectScreen from "./screens/JobSelectScreen";
+import DungeonSelectScreen from "./screens/DungeonSelectScreen";
+import GameScreen from "./screens/GameScreen";
+import HelpScreen from "./screens/HelpScreen";
+import SettingsScreen from "./screens/SettingsScreen";
+import LoginScreen from "./screens/LoginScreen";
+import QuitConfirmPopup from "./components/QuitConfirmPopup";
+
+const GAME_OVERLAY_SCREENS: Screen[] = ["game", "shop", "mypage", "ranking", "dex", "result"];
+
+export default function App() {
+  const [screen, setScreen] = useState<Screen>("title");
+  const [showQuitConfirm, setShowQuitConfirm] = useState(false);
+
+  const navigate = (next: Screen) => setScreen(next);
+
+  // 게임 JS → React 전환용 전역 함수 등록
+  (window as any).__navigate = navigate;
+  (window as any).__showQuitConfirm = () => setShowQuitConfirm(true);
+
+  const handleQuitConfirm = () => {
+    setShowQuitConfirm(false);
+    // pause overlay 숨기기
+    const pauseEl = document.getElementById('pauseOverlay');
+    if (pauseEl) pauseEl.classList.add('hidden');
+    // 게임 JS로 결과 저장 및 화면 전환
+    const w = window as any;
+    if (w.showResult) w.showResult();
+  };
+
+  const handleQuitCancel = () => {
+    setShowQuitConfirm(false);
+  };
+
+  const isGameOverlay = GAME_OVERLAY_SCREENS.includes(screen);
+
+  const renderScreen = () => {
+    switch (screen) {
+      case "title":          return <TitleScreen navigate={navigate} />;
+      case "start":          return <StartScreen navigate={navigate} />;
+      case "job-select":     return <JobSelectScreen navigate={navigate} />;
+      case "dungeon-select": return <DungeonSelectScreen navigate={navigate} />;
+      case "help":           return <HelpScreen navigate={navigate} />;
+      case "settings":       return <SettingsScreen navigate={navigate} />;
+      case "login":          return <LoginScreen navigate={navigate} />;
+      default:               return null;
+    }
+  };
+
+  return (
+    <>
+      <GameScreen navigate={navigate} visible={isGameOverlay} screen={screen} />
+      {!isGameOverlay && renderScreen()}
+      {showQuitConfirm && (
+        <QuitConfirmPopup onConfirm={handleQuitConfirm} onCancel={handleQuitCancel} />
+      )}
+    </>
+  );
+}
