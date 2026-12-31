@@ -9,6 +9,7 @@ import HelpScreen from "./screens/HelpScreen";
 import SettingsScreen from "./screens/SettingsScreen";
 import LoginScreen from "./screens/LoginScreen";
 import QuitConfirmPopup from "./components/QuitConfirmPopup";
+import NickPopup from "./components/NickPopup";
 import { onAuthChange } from "./lib/authService";
 import { downloadSaves } from "./lib/playerSavesService";
 import { getSavedNickname } from "./lib/nicknameRules";
@@ -18,15 +19,21 @@ const GAME_OVERLAY_SCREENS: Screen[] = ["game", "shop", "mypage", "ranking", "de
 export default function App() {
   const [screen, setScreen] = useState<Screen>("title");
   const [showQuitConfirm, setShowQuitConfirm] = useState(false);
+  const [showLoginNick, setShowLoginNick] = useState(false);
 
   // 로그인 완료 후 리다이렉트 처리
   useEffect(() => {
     return onAuthChange((user) => {
       if (user) {
-        // 로그인 성공 — 클라우드 데이터 복원 후 시작 화면으로
         const nickname = getSavedNickname();
-        if (nickname) downloadSaves(nickname).catch(console.error);
-        setScreen("start");
+        if (nickname) {
+          // 기존 닉네임 있으면 클라우드 복원 후 시작
+          downloadSaves(nickname).catch(console.error);
+          setScreen("start");
+        } else {
+          // 닉네임 없으면 먼저 등록
+          setShowLoginNick(true);
+        }
       }
     });
   }, []);
@@ -72,6 +79,12 @@ export default function App() {
       {!isGameOverlay && renderScreen()}
       {showQuitConfirm && (
         <QuitConfirmPopup onConfirm={handleQuitConfirm} onCancel={handleQuitCancel} />
+      )}
+      {showLoginNick && (
+        <NickPopup
+          onConfirm={() => { setShowLoginNick(false); setScreen("start"); }}
+          onCancel={() => setShowLoginNick(false)}
+        />
       )}
     </>
   );
