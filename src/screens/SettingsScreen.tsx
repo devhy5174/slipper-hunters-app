@@ -2,16 +2,26 @@ import { useState, useEffect } from 'react';
 import type { NavigateFn } from '../types';
 import NickPopup from '../components/NickPopup';
 import { getSavedNickname } from '../lib/nicknameRules';
-import { getUser } from '../lib/authService';
+import { getUser, signOut } from '../lib/authService';
+import type { User } from '@supabase/supabase-js';
 
 export default function SettingsScreen({ navigate }: { navigate: NavigateFn }) {
   const [showNick, setShowNick] = useState(false);
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [user, setUser] = useState<User | null>(null);
   const nickname = getSavedNickname();
 
   useEffect(() => {
-    getUser().then(user => setIsLoggedIn(!!user));
+    getUser().then(setUser);
   }, []);
+
+  const handleLogout = async () => {
+    await signOut();
+    setUser(null);
+    navigate('title');
+  };
+
+  const provider = user?.app_metadata?.provider;
+  const providerLabel = provider === 'google' ? '구글' : provider === 'kakao' ? '카카오' : '';
 
   return (
     <>
@@ -26,28 +36,51 @@ export default function SettingsScreen({ navigate }: { navigate: NavigateFn }) {
           <div className="settings-row"><span>배경음악</span><button type="button" className="sound-toggle" aria-pressed="true" aria-label="배경음악 설정"></button></div>
           <div className="settings-row"><span>효과음</span><button type="button" className="sound-toggle" aria-pressed="true" aria-label="효과음 설정"></button></div>
           <button type="button" className="settings-row" onClick={() => navigate('help')}><span>도움말</span><span className="row-arrow" aria-hidden="true">›</span></button>
+
           <p className="settings-group">계정</p>
           <div className="settings-account-block">
-            {nickname ? (
-              <>
-                <p style={{ padding: '4px 0', color: 'var(--muted)', fontSize: '0.9em' }}>
-                  {isLoggedIn ? '✓ 로그인됨 · 기록이 계정에 저장돼' : '게스트 · 이 기기에만 저장돼'}
-                </p>
-                <p style={{ padding: '4px 0' }}>닉네임 <b>{nickname}</b></p>
-              </>
+            {user ? (
+              <div style={{
+                display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                background: 'var(--panel)', border: '1.5px solid var(--line)',
+                borderRadius: 14, padding: '14px 16px', gap: 12,
+              }}>
+                <div>
+                  <p style={{ fontWeight: 700, marginBottom: 2 }}>{user.email}</p>
+                  <p style={{ color: 'var(--muted)', fontSize: '0.88em' }}>{providerLabel} 연동 완료</p>
+                </div>
+                <button type="button" className="sub-btn" style={{ flexShrink: 0 }} onClick={handleLogout}>
+                  로그아웃
+                </button>
+              </div>
+            ) : nickname ? (
+              <div style={{
+                background: 'var(--panel)', border: '1.5px solid var(--line)',
+                borderRadius: 14, padding: '14px 16px',
+              }}>
+                <p style={{ fontWeight: 700, marginBottom: 2 }}>게스트 · {nickname}</p>
+                <p style={{ color: 'var(--muted)', fontSize: '0.88em', marginBottom: 10 }}>이 기기에만 저장돼. 로그인하면 어디서든 이어서 할 수 있어.</p>
+                <button type="button" className="sub-btn" onClick={() => navigate('login')}>
+                  로그인하기
+                </button>
+              </div>
             ) : (
-              <>
-                <p style={{ padding: '4px 0', fontWeight: 'bold' }}>게스트로 플레이 중</p>
-                <p style={{ padding: '4px 0', color: 'var(--muted)', fontSize: '0.9em' }}>
+              <div style={{
+                background: 'var(--panel)', border: '1.5px solid var(--line)',
+                borderRadius: 14, padding: '14px 16px',
+              }}>
+                <p style={{ fontWeight: 700, marginBottom: 2 }}>게스트로 플레이 중</p>
+                <p style={{ color: 'var(--muted)', fontSize: '0.88em', marginBottom: 10 }}>
                   닉네임을 등록하면 랭킹에 올라갈 수 있어.<br />
                   로그인하면 다른 기기에서도 기록이 이어져.
                 </p>
-                <button type="button" className="sub-btn" style={{ marginTop: 8 }} onClick={() => navigate('login')}>
+                <button type="button" className="sub-btn" onClick={() => navigate('login')}>
                   로그인하기
                 </button>
-              </>
+              </div>
             )}
           </div>
+
           <button type="button" className="settings-row" onClick={() => setShowNick(true)}>
             <span>닉네임 변경</span><span className="row-arrow" aria-hidden="true">›</span>
           </button>
@@ -60,7 +93,7 @@ export default function SettingsScreen({ navigate }: { navigate: NavigateFn }) {
           <div className="settings-row"><span>개발자</span><span className="row-value">HY STUDIO</span></div>
           <button type="button" className="settings-row"><span>문의하기</span><span className="row-arrow" aria-hidden="true">›</span></button>
         </div>
-        <p className="settings-foot">© 2026 HY STUDIO · 슬리퍼 헌터스</p>
+        <p className="settings-foot">© 2027 HY STUDIO · 슬리퍼 헌터스</p>
       </div>
 
       {showNick && (
