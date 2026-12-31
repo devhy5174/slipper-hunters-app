@@ -1,11 +1,17 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import type { NavigateFn } from '../types';
 import NickPopup from '../components/NickPopup';
 import { getSavedNickname } from '../lib/nicknameRules';
+import { getUser } from '../lib/authService';
 
 export default function SettingsScreen({ navigate }: { navigate: NavigateFn }) {
   const [showNick, setShowNick] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
   const nickname = getSavedNickname();
+
+  useEffect(() => {
+    getUser().then(user => setIsLoggedIn(!!user));
+  }, []);
 
   return (
     <>
@@ -22,10 +28,25 @@ export default function SettingsScreen({ navigate }: { navigate: NavigateFn }) {
           <button type="button" className="settings-row" onClick={() => navigate('help')}><span>도움말</span><span className="row-arrow" aria-hidden="true">›</span></button>
           <p className="settings-group">계정</p>
           <div className="settings-account-block">
-            {nickname
-              ? <p style={{ padding: '8px 0', color: 'var(--muted)' }}>닉네임: <b style={{ color: 'var(--ink)' }}>{nickname}</b></p>
-              : <p style={{ padding: '8px 0', color: 'var(--muted)' }}>닉네임 미등록</p>
-            }
+            {nickname ? (
+              <>
+                <p style={{ padding: '4px 0', color: 'var(--muted)', fontSize: '0.9em' }}>
+                  {isLoggedIn ? '✓ 로그인됨 · 기록이 계정에 저장돼' : '게스트 · 이 기기에만 저장돼'}
+                </p>
+                <p style={{ padding: '4px 0' }}>닉네임 <b>{nickname}</b></p>
+              </>
+            ) : (
+              <>
+                <p style={{ padding: '4px 0', fontWeight: 'bold' }}>게스트로 플레이 중</p>
+                <p style={{ padding: '4px 0', color: 'var(--muted)', fontSize: '0.9em' }}>
+                  닉네임을 등록하면 랭킹에 올라갈 수 있어.<br />
+                  로그인하면 다른 기기에서도 기록이 이어져.
+                </p>
+                <button type="button" className="sub-btn" style={{ marginTop: 8 }} onClick={() => navigate('login')}>
+                  로그인하기
+                </button>
+              </>
+            )}
           </div>
           <button type="button" className="settings-row" onClick={() => setShowNick(true)}>
             <span>닉네임 변경</span><span className="row-arrow" aria-hidden="true">›</span>
