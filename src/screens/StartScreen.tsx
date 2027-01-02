@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import type { NavigateFn } from '../types';
 
 const CHARACTERS = [
@@ -8,8 +8,29 @@ const CHARACTERS = [
   { id: 'blonde', label: '금발 롱헤어',   dir: 'frames4', desc: ['분홍 별 마법', '복숭아빛 순간이동'] },
 ];
 
+function refreshGameUI() {
+  const w = window as any;
+  if (w.refreshTotalCoins) w.refreshTotalCoins();
+  if (w.renderStartRecords) w.renderStartRecords();
+}
+
 export default function StartScreen({ navigate }: { navigate: NavigateFn }) {
   const [selectedChar, setSelectedChar] = useState('brown');
+
+  useEffect(() => {
+    // 게임 JS가 이미 로드됐으면 바로, 아직이면 준비될 때까지 폴링
+    if ((window as any).__gameLoaded) {
+      refreshGameUI();
+    } else {
+      const id = setInterval(() => {
+        if ((window as any).__gameLoaded) {
+          refreshGameUI();
+          clearInterval(id);
+        }
+      }, 80);
+      return () => clearInterval(id);
+    }
+  }, []);
 
   return (
     <div className="overlay" id="startOverlay">
@@ -18,7 +39,7 @@ export default function StartScreen({ navigate }: { navigate: NavigateFn }) {
       <h1><span className="hl">슬리퍼</span> 헌터스</h1>
       <p className="lede">
         <span className="lede-line"><b>캐릭터·던전·직업</b> 고르고 <b>3분</b> 동안 젤리 팡팡!</span>
-        <span className="lede-line"><b>2분 20초 보스</b> 잡으면 클리어, 그 뒤엔 <b>무한 성장</b>이야.</span>
+        <span className="lede-line"><b>2분 20초 보스</b> 잡으면 <b>던전 클리어!</b> 무한 도전은 클리어 후 선택이야.</span>
       </p>
 
       <div className="start-meta">

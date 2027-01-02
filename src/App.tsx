@@ -56,7 +56,13 @@ export default function App() {
       const nickname = getSavedNickname();
       if (nickname) {
         downloadSaves()
-          .then(restored => { if (!restored) uploadSaves(nickname).catch(console.error); })
+          .then(restored => {
+            if (!restored) uploadSaves(nickname).catch(console.error);
+            // 다운로드 완료 후 메인 화면 코인·기록 갱신
+            const w = window as any;
+            if (w.refreshTotalCoins) w.refreshTotalCoins();
+            if (w.renderStartRecords) w.renderStartRecords();
+          })
           .catch(console.error);
         setHistory(h => {
           const cur = h[h.length - 1];

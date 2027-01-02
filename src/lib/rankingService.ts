@@ -117,6 +117,11 @@ export async function submitRanking(params: {
     );
 
   if (error) {
+    // 23505 = unique constraint (닉네임 중복): 다른 세션이 같은 닉네임 선점 — 조용히 처리
+    if (error.code === '23505') {
+      console.warn('[ranking] 닉네임 중복으로 등록 건너뜀 (nickname_norm 충돌). Supabase에서 구 세션 행 삭제 필요.');
+      return { ok: false, isNewBest: false };
+    }
     console.error('[ranking] 등록 실패:', {
       code: error.code, message: error.message, details: error.details, hint: error.hint,
     });
