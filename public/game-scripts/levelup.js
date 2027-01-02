@@ -17,13 +17,14 @@ function upgradeDisplay(def) {
     };
   }
   if (def.id === "starUp") {
-    // 궁수는 이 카드가 난사 발수도 늘린다 (최대 7발, 그 뒤엔 피해만)
+    // 궁수는 이 카드가 일제 사격 발수도 늘린다 (최대 5발, 그 뒤엔 피해만)
+    var curN = barrageCount();
     var starDesc =
       currentJob !== "archer"
         ? jd.starName + " 피해 +25%"
-        : barrageCount() >= ARCHER_BARRAGE_CAP
-          ? "빛화살 난사 최대 " + ARCHER_BARRAGE_CAP + "발! 피해 +25%"
-          : "빛화살 난사 +1발, 피해 +25% (최대 " + ARCHER_BARRAGE_CAP + "발)";
+        : curN >= ARCHER_BARRAGE_CAP
+          ? "일제 사격 최대 " + ARCHER_BARRAGE_CAP + "발! 피해 +20%"
+          : "일제 사격 화살 +1발 (현재 " + curN + "발 → " + (curN + 1) + "발)";
     return {
       id: def.id,
       name: jd.starName + " 강화",
@@ -157,12 +158,17 @@ function applyUpgrade(id) {
   else if (id === "kickUp") mods.skillMul.kick *= 1.25;
   else if (id === "starUp") {
     mods.skillMul.star *= 1.25;
-    // 궁수 빛화살 난사는 이 카드로 발수가 는다 (3발 시작, 최대 7발)
+    // 궁수 일제 사격은 이 카드로 발수가 는다 (3발 시작, 최대 5발)
     if (currentJob === "archer") {
-      mods.job.barrageExtra = Math.min(
-        ARCHER_BARRAGE_CAP - ARCHER_BARRAGE_BASE,
-        (mods.job.barrageExtra || 0) + 1,
-      );
+      if (barrageCount() >= ARCHER_BARRAGE_CAP) {
+        // 최대 발수 이후: 피해 +20%로 전환
+        mods.job.dmgMul *= 1.20;
+      } else {
+        mods.job.barrageExtra = Math.min(
+          ARCHER_BARRAGE_CAP - ARCHER_BARRAGE_BASE,
+          (mods.job.barrageExtra || 0) + 1,
+        );
+      }
     }
   } else if (id === "limeUp") {
     // 거리·시간이 상한(1.75배)에 닿으면 방어 쿨타임 -6%로,
@@ -337,7 +343,7 @@ function recommendScore(id) {
     if ((mods.skillMul.lime || 1) < DEFENSE_POWER_CAP) return 84;
     return (mods.defenseCdMul || 1) > DEFENSE_CD_MUL_FLOOR ? 66 : 58;
   }
-  // 궁수 난사 발수가 늘어나는 동안은 전용 카드 바로 아래로 추천한다
+  // 궁수 일제 사격 발수가 늘어나는 동안은 전용 카드 바로 아래로 추천한다
   if (
     id === "starUp" &&
     currentJob === "archer" &&

@@ -669,10 +669,10 @@ var ARCHER_RANGE_CAP = 1.7;
 function archerRangeMul() {
   return Math.min(mods.job.rangeMul || 1, ARCHER_RANGE_CAP);
 }
-// 궁수 빛화살 난사 발수: 3발로 시작해 '빛화살 난사 강화' 카드마다
-// +1발, 최대 7발(예전 시작 발수)에서 멈춘다. 상한 뒤 카드는 피해만 오른다.
+// 궁수 일제 사격 발수: 3발로 시작해 '일제 사격 강화' 카드마다
+// +1발, 최대 5발에서 멈춘다. 상한 뒤 카드는 피해만 오른다.
 var ARCHER_BARRAGE_BASE = 3;
-var ARCHER_BARRAGE_CAP = 7;
+var ARCHER_BARRAGE_CAP = 5;  // 일제 사격: 3발 시작, 최대 5발
 function barrageCount() {
   return Math.min(
     ARCHER_BARRAGE_CAP,

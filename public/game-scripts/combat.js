@@ -1959,7 +1959,7 @@ function fireBasicAttack() {
     hero.face = atarget.x >= hero.x ? 1 : -1;
     // 발사 포즈(6번 프레임)를 짧게 재생하고, 방향은 쏜 쪽으로 고정한다.
     // hero.action이 아니므로 이동 속도는 그대로다(걷기 방해 없음).
-    // 빛화살 난사 중이면 난사 포즈를 덮지 않는다.
+    // 일제 사격 중이면 난사 포즈를 덮지 않는다.
     if (!(hero.action && hero.action.kind === "star")) {
       hero.archerPoseT = 0.13;
       hero.archerPoseScale = 1;
@@ -1968,9 +1968,9 @@ function fireBasicAttack() {
     }
     playSfx("basicArcher");
     // 기본 화살은 언제나 한 발이다. '소용돌이 화살' 카드를 고르면
-    // 개수가 늘어나는 대신 그 한 발이 주인공 주변을 휘감으며 점점
-    // 크게 돈다. 빛화살 난사(3번, 조준 방향 부채꼴 연사)와 겹치지
-    // 않게 주변 전체를 쓸어내는 궤적이라, 붙은 젤리 정리에 강하다.
+    // 화살이 적을 향해 직선으로 날아가면서 민트빛 바람 소용돌이가
+    // 화살 주변을 나선형으로 감싸 돈다. 강화할수록 소용돌이 반경과
+    // 타격 범위가 조금씩 커지고 피해도 증가한다.
     var swirl = mods.job.swirl || 0;
     if (swirl > 0) {
       archerSwirlDir = -archerSwirlDir; // 쏠 때마다 회전 방향 번갈아
@@ -1983,12 +1983,10 @@ function fireBasicAttack() {
         vy: Math.sin(baseAng) * basic.projSpeed,
         life: 0,
         traveled: 34 * SF,
-        maxDist: (700 + 130 * (swirl - 1)) * SF,
-        swirlAng: baseAng,
+        maxDist: archerArrowRange(basic.range),
+        swirlPhase: 0,          // 나선 파티클 현재 각도
         swirlDir: archerSwirlDir,
-        swirlR: 34 * SF,
-        swirlMaxR: (132 + 24 * (swirl - 1)) * SF,
-        swirlSpin: 8.8 + 0.5 * (swirl - 1),
+        swirlParticleT: 0,      // 파티클 생성 타이머
         trailT: 0,
         hitSet: [],
         rot: baseAng,
@@ -2166,7 +2164,7 @@ function fireJobSkill(target) {
     hero.archerAng = baseAng;
     playSfx("archerPierce"); // 굵은 시위 한 번 + 묵직한 화살 바람
     // 슬리퍼 화살 한 발만 굵게 일직선 관통 (빛 활은 포즈가 그린다.
-    // 여러 발 부채꼴은 3번 빛화살 난사 몫)
+    // 여러 발 평행 발사는 3번 일제 사격 몫)
     basicProjectiles.push({
       kind: "jobArrow",
       x: hero.x + Math.cos(baseAng) * 36 * SF,
@@ -2272,7 +2270,7 @@ function fireJobSkill(target) {
   });
 }
 // ---------- 별 마법 대체 직업 스킬 (3번 버튼) ----------
-// 전사 왕슬리퍼 회전 베기 / 궁수 빛화살 난사 / 폭탄술사 폭탄 뿌리기.
+// 전사 왕슬리퍼 회전 베기 / 궁수 일제 사격 / 폭탄술사 폭탄 뿌리기.
 // 마법사는 기존 별 마법(유도 별) 그대로다. 피해·쿨타임은 SKILLS.star
 // 공통이고, 여러 마리를 맞히는 만큼 한 마리당 배율로 나눠 기존 수준을
 // 유지한다 (강화는 starUp 카드 -> mods.skillMul.star).
@@ -2319,9 +2317,9 @@ function fireStarJobSkill(target) {
     return;
   }
   if (currentJob === "archer") {
-    // 민트빛 슬리퍼 화살을 조준 방향 부채꼴로 빠르게 난사한다.
-    // 3발로 시작해 '빛화살 난사 강화' 카드마다 +1발, 최대 7발.
-    // 관통하지만 한 마리는 한 번만 맞는다 (피해 배율 0.7).
+    // 일제 사격: 화살을 동시에 나란히(평행) 발사한다.
+    // 3발 시작, '일제 사격 강화' 카드마다 +1발, 최대 5발.
+    // 각 화살이 독립적으로 타격하며 피해 배율 0.6.
     var at =
       target && !target.dead && target.dying <= 0 ? target : nearestMonster();
     var baseAng = at
@@ -2336,42 +2334,39 @@ function fireStarJobSkill(target) {
       act.ang = baseAng;
       act.face = hero.face;
     }
-    var volleyN = barrageCount();
-    // 마지막 화살이 나갈 때까지 발사 포즈를 유지한다. 동작이 끝난
-    // 뒤에도 남은 시간만큼 발사(6) 프레임으로 이어진다.
-    hero.archerPoseT = Math.max(hero.archerPoseT, (volleyN - 1) * 0.045 + 0.16);
+    var volleyN = barrageCount(); // 3~5
+    hero.archerPoseT = Math.max(hero.archerPoseT, 0.22);
     hero.archerPoseScale = 1.18;
     hero.archerFace = hero.face;
     hero.archerAng = baseAng;
-    playSfx("archerBarrage"); // 시위가 빠르게 이어지는 난사 소리
-    addFloater("빛화살 난사!", hero.x, hero.y - 124 * SF, 31, "#2ee6a8");
-    var volleyHitSet = [];
-    var volleyOffs = [];
+    playSfx("archerBarrage");
+    addFloater("일제 사격!", hero.x, hero.y - 124 * SF, 31, "#2ee6a8");
+    // 수직 방향으로 평행 간격 (조준 방향에 수직)
+    var perpX = -Math.sin(baseAng);
+    var perpY =  Math.cos(baseAng);
+    var spacing = 28 * SF;
     for (var vi = 0; vi < volleyN; vi++) {
-      volleyOffs.push((vi - (volleyN - 1) / 2) * 0.34);
-    }
-    // 가운데 화살부터 차례로 나가게 |각도| 순으로 정렬 (7발이면 예전과 동일)
-    volleyOffs.sort(function (a, b) {
-      return Math.abs(a) - Math.abs(b) || a - b;
-    });
-    volleyOffs.forEach(function (off, i) {
-      var a2 = baseAng + off;
+      var vOff = (vi - (volleyN - 1) / 2) * spacing;
+      var ox = hero.x + perpX * vOff + Math.cos(baseAng) * 36 * SF;
+      var oy = cy    + perpY * vOff + Math.sin(baseAng) * 36 * SF;
       basicProjectiles.push({
         kind: "starArrow",
-        x: hero.x + Math.cos(a2) * 36 * SF,
-        y: cy + Math.sin(a2) * 36 * SF,
-        vx: Math.cos(a2) * 800,
-        vy: Math.sin(a2) * 800,
+        volley: true,           // 일제 사격 표시 (파티클·범위용)
+        x: ox, y: oy,
+        vx: Math.cos(baseAng) * 800,
+        vy: Math.sin(baseAng) * 800,
         life: 0,
         trailT: 0,
-        delay: i * 0.045,
-        hitSet: volleyHitSet,
+        delay: 0,               // 동시 발사
+        swirlPhase: vi * (Math.PI * 2 / Math.max(volleyN, 1)),
+        swirlParticleT: 0,
+        hitSet: [],             // 화살별 독립 hitSet
         traveled: 36 * SF,
         maxDist: archerArrowRange(jobBalance().skill.range),
-        rot: a2,
+        rot: baseAng,
         design: currentSlipper,
       });
-    });
+    }
     return;
   }
   // bomber: 폭탄 5개를 주변에 뿌려 차례로 폭발시킨다.
@@ -2437,28 +2432,75 @@ function updateBasicAttack(dt) {
       }
       var prevX = p.x,
         prevY = p.y;
+      // 소용돌이 화살도 직선으로 날아간다 (소용돌이는 시각 효과만)
+      var speed = Math.sqrt(p.vx * p.vx + p.vy * p.vy) || 1;
+      var move = Math.min(speed * dt, remain);
+      p.x += (p.vx / speed) * move;
+      p.y += (p.vy / speed) * move;
+      p.traveled += move;
+      // 소용돌이 화살 — 얼음 파편이 화살 주변을 회전하며 튀어나간다
       if (p.swirl) {
-        // 주인공을 중심으로 돌며 반경이 점점 커진다. 중심이 주인공이라
-        // 이동하면서도 주변을 계속 쓸어내고, 궤적 길이를 다 쓰면 사라진다.
-        p.swirlAng += p.swirlDir * p.swirlSpin * dt;
-        p.swirlR = Math.min(p.swirlMaxR, p.swirlR + 250 * SF * dt);
-        p.x = hero.x + Math.cos(p.swirlAng) * p.swirlR;
-        p.y = heroCenterY() + Math.sin(p.swirlAng) * p.swirlR * 0.85;
-        var stepX = p.x - prevX,
-          stepY = p.y - prevY;
-        var step = Math.sqrt(stepX * stepX + stepY * stepY);
-        p.traveled += step;
-        if (dt > 0 && step > 0.01) {
-          p.vx = stepX / dt;
-          p.vy = stepY / dt;
-          p.rot = Math.atan2(stepY, stepX);
+        p.swirlPhase = (p.swirlPhase || 0) + p.swirlDir * (13 + p.swirl * 2.5) * dt;
+        p.swirlParticleT -= dt;
+        if (p.swirlParticleT <= 0) {
+          p.swirlParticleT = reduced ? 0.055 : 0.015;
+          var swirlR = (18 + 9 * (p.swirl - 1)) * SF; // 1→4단계: 18→45px
+          var arms = reduced ? 1 : (p.swirl <= 2 ? 2 : p.swirl === 3 ? 3 : 4);
+          var iceColors = ["#7dd3fc", "#bae6fd", "#e0f2fe", "#ffffff"];
+          for (var sarm = 0; sarm < arms; sarm++) {
+            var sarmAng = p.swirlPhase + sarm * (Math.PI * 2 / arms);
+            var spx = p.x + Math.cos(sarmAng) * swirlR;
+            var spy = p.y + Math.sin(sarmAng) * swirlR * 0.75;
+            // 접선 + 약간 바깥 방향 속도 → 파편이 튀어나가는 느낌
+            var pvx = -Math.sin(sarmAng) * p.swirlDir * 38 + Math.cos(sarmAng) * 14 + rand(-8, 8);
+            var pvy =  Math.cos(sarmAng) * p.swirlDir * 38 * 0.75 + Math.sin(sarmAng) * 14 + rand(-6, 6);
+            addParticle({
+              type: Math.random() < 0.55 ? "spark" : "dot", // spark = 뾰족한 파편
+              x: spx, y: spy,
+              vx: pvx, vy: pvy,
+              size: rand(2 + p.swirl * 0.6, 4 + p.swirl * 1.1),
+              rot: rand(0, 6.28),
+              vr: rand(-8, 8), // 파편이 회전하며 날아간다
+              life: 0, maxLife: rand(0.1, 0.2),
+              color: iceColors[sarm % iceColors.length],
+              grav: 0,
+            });
+          }
+          // 흰 결정 스파크 (반짝임)
+          if (!reduced) {
+            addParticle({
+              type: "spark",
+              x: p.x + rand(-6, 6), y: p.y + rand(-6, 6),
+              vx: rand(-22, 22), vy: rand(-22, 22),
+              size: rand(1.5, 2.5 + p.swirl * 0.5),
+              rot: rand(0, 6.28), vr: rand(-10, 10),
+              life: 0, maxLife: rand(0.06, 0.12),
+              color: "#ffffff",
+              grav: 0,
+            });
+          }
         }
-      } else {
-        var speed = Math.sqrt(p.vx * p.vx + p.vy * p.vy) || 1;
-        var move = Math.min(speed * dt, remain);
-        p.x += (p.vx / speed) * move;
-        p.y += (p.vy / speed) * move;
-        p.traveled += move;
+      }
+      // 일제 사격 화살 — 작은 민트 소용돌이 (기본공격 소용돌이보다 작게)
+      if (p.volley) {
+        p.swirlPhase = (p.swirlPhase || 0) + 16 * dt;
+        p.swirlParticleT -= dt;
+        if (p.swirlParticleT <= 0) {
+          p.swirlParticleT = reduced ? 0.055 : 0.022;
+          var vsr = 9 * SF;
+          addParticle({
+            type: "dot",
+            x: p.x + Math.cos(p.swirlPhase) * vsr,
+            y: p.y + Math.sin(p.swirlPhase) * vsr * 0.75,
+            vx: rand(-7, 7),
+            vy: rand(-5, 5),
+            size: rand(1.5, 2.6),
+            rot: 0, vr: 0,
+            life: 0, maxLife: rand(0.06, 0.12),
+            color: "#2ee6a8",
+            grav: 0,
+          });
+        }
       }
       p.trailT -= dt;
       if (!reduced && p.trailT <= 0) {
@@ -2477,12 +2519,16 @@ function updateBasicAttack(dt) {
           color: Math.random() < 0.35 ? "#ffffff" : jobDef().color,
         });
       }
-      var width =
+      var baseHitW =
         p.kind === "jobArrow"
           ? jobBalance().skill.hitWidth * SF
           : p.kind === "starArrow"
             ? 34 * SF
             : jobBalance().basic.hitWidth * mods.job.sizeMul * SF;
+      // 소용돌이 강화마다 타격 범위 +18% (최대 4단계 = +54%), 피해는 dmgMul로
+      var width = p.swirl
+        ? baseHitW * (1 + Math.min((p.swirl - 1), 3) * 0.18)
+        : baseHitW;
       // 소용돌이 화살은 빠르게 돌아 프레임 사이를 건너뛸 수 있어
       // 이전 위치와 중간 지점까지 함께 판정한다 (한 마리는 한 번만).
       var samples = p.swirl
@@ -2519,7 +2565,7 @@ function updateBasicAttack(dt) {
                   : "basic",
               p.x - (p.vx / velLen) * 34 * SF,
               p.y - (p.vy / velLen) * 34 * SF,
-              p.kind === "starArrow" ? 0.7 : 1,
+              p.kind === "starArrow" ? (p.volley ? 0.6 : 0.7) : 1,
             );
           }
         });
@@ -2577,24 +2623,57 @@ function updateBasicAttack(dt) {
     if (p.spent) return false;
     var isArrow =
       p.kind === "arrow" || p.kind === "jobArrow" || p.kind === "starArrow";
-    // 소용돌이 화살은 벽 근처에서 궤도가 화면 밖으로 나가도 주인공
-    // 중심으로 돌아오므로 경계 밖이라고 지우지 않는다.
     return (
       (isArrow || p.life < (p.maxLife || 1.1)) &&
-      (p.swirl || (p.x > -60 && p.x < W + 60 && p.y > -80 && p.y < H + 60))
+      (p.x > -60 && p.x < W + 60 && p.y > -80 && p.y < H + 60)
     );
   });
 }
 function drawBasicProjectile(p) {
   if (p.delay > 0) return; // 아직 나가지 않은 난사 화살
   if (p.kind === "arrow" || p.kind === "jobArrow" || p.kind === "starArrow") {
+    // 소용돌이 화살 — 얼음빛 회전 호(arc) 링
+    if (p.swirl) {
+      var ringR = (18 + 9 * (p.swirl - 1)) * SF;
+      var phase = p.swirlPhase || 0;
+      var arcArms = p.swirl <= 2 ? 2 : p.swirl === 3 ? 3 : 4;
+      var arcLen = 0.9 + p.swirl * 0.18;
+      var arcAlpha = 0.6 + p.swirl * 0.08;
+      var arcLW = (1.8 + p.swirl * 0.5) * SF;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.lineCap = "round";
+      for (var ri = 0; ri < arcArms; ri++) {
+        var arcStart = phase + ri * (Math.PI * 2 / arcArms);
+        // 호마다 밝기 교번 (얼음 결정 느낌)
+        ctx.strokeStyle = ri % 2 === 0
+          ? "rgba(125,211,252," + arcAlpha + ")"
+          : "rgba(186,230,253," + (arcAlpha - 0.15) + ")";
+        ctx.lineWidth = arcLW;
+        ctx.beginPath();
+        ctx.arc(0, 0, ringR, arcStart, arcStart + arcLen);
+        ctx.stroke();
+      }
+      // 3단계 이상: 얼음빛 외곽 글로우
+      if (p.swirl >= 3) {
+        ctx.strokeStyle = "rgba(125,211,252," + (0.1 + (p.swirl - 3) * 0.07) + ")";
+        ctx.lineWidth = (5 + p.swirl * 1.2) * SF;
+        ctx.beginPath();
+        ctx.arc(0, 0, ringR * 1.3, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
     ctx.save();
     ctx.translate(p.x, p.y);
     ctx.rotate(p.rot);
-    // 민트빛 꼬리 빛줄기 (화살 그림 없이 슬리퍼+빛 궤적만 날아간다)
+    // 꼬리 빛줄기 — 소용돌이 강화 시 얼음빛으로 변경
+    var tailC1 = p.swirl ? "rgba(125,211,252,0)"   : "rgba(46,230,168,0)";
+    var tailC2 = p.swirl ? "rgba(125,211,252,.9)"  : "rgba(46,230,168,.85)";
+    var tailLine = p.swirl ? "rgba(224,242,254,.9)" : "rgba(217,255,241,.9)";
     var tail = ctx.createLinearGradient(-84 * SF, 0, 0, 0);
-    tail.addColorStop(0, "rgba(46,230,168,0)");
-    tail.addColorStop(1, "rgba(46,230,168,.85)");
+    tail.addColorStop(0, tailC1);
+    tail.addColorStop(1, tailC2);
     ctx.fillStyle = tail;
     ctx.beginPath();
     ctx.ellipse(
@@ -2607,7 +2686,7 @@ function drawBasicProjectile(p) {
       Math.PI * 2,
     );
     ctx.fill();
-    ctx.strokeStyle = "rgba(217,255,241,.9)";
+    ctx.strokeStyle = tailLine;
     ctx.lineWidth = (p.kind === "jobArrow" ? 3.4 : 2) * SF;
     ctx.lineCap = "round";
     ctx.beginPath();
