@@ -637,6 +637,45 @@ button.settings-row:active {
 .dex-pane .dex-grid {
   width: 100%;
 }
+/* 도감 던전 섹션 */
+.dex-dungeon-section {
+  width: min(640px, 100%);
+  margin-top: 22px;
+}
+.dex-dungeon-section:first-of-type {
+  margin-top: 10px;
+}
+.dex-dungeon-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14.5px;
+  font-weight: 900;
+  padding: 7px 14px 7px 12px;
+  background: rgba(255,255,255,0.06);
+  border-left: 4px solid var(--dcolor, #9d6bff);
+  border-radius: 0 12px 12px 0;
+  margin: 0;
+  color: var(--cream);
+  line-height: 1.3;
+}
+.dex-dungeon-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--dcolor, #9d6bff);
+  flex-shrink: 0;
+}
+.dex-dungeon-note {
+  font-size: 10.5px;
+  font-weight: 700;
+  opacity: 0.6;
+  margin-left: auto;
+  white-space: nowrap;
+}
+.dex-dungeon-section .dex-grid {
+  margin-top: 10px;
+}
 /* 스킬 도감: 직업별 판 안에 번호 배지 + 이름·설명 + 쿨타임 */
 .skill-dex {
   width: 100%;
