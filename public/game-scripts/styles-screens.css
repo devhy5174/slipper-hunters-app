@@ -1228,6 +1228,7 @@
 }
 /* 던전 선택·직업 선택: 다음/이전 버튼을 나란히 (같은 너비·같은 높이) */
 .over-btns-row {
+  display: flex;
   flex-direction: row;
   align-items: stretch;
   gap: 10px;
