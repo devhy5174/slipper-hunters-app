@@ -518,7 +518,7 @@ var SFX = {
     tone({ type: "triangle", freq: 196, freqEnd: 131, dur: 0.2, vol: 0.07, delay: d });
     noiseFx({ freq: 1800, freqEnd: 700, dur: 0.38, vol: 0.05, q: 1.6, delay: d + 0.02 });
   },
-  archerBarrage: function (d) { // 빛화살 난사(3~7발): 빠르게 이어지는 시위 소리
+  archerBarrage: function (d) { // 일제 사격(3~5발): 빠르게 이어지는 시위 소리
     for (var bi2 = 0; bi2 < 7; bi2++) {
       tone({ type: "triangle", freq: 440 + bi2 * 36, freqEnd: 330 + bi2 * 24,
              dur: 0.1, vol: 0.038, delay: d + bi2 * 0.045 });

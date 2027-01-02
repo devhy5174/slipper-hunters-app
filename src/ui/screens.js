@@ -10,40 +10,72 @@ function showResult() {
   // 코인은 벌 때마다 이미 적립됐고, 여기서는 남은 몫만 마저 적립한다.
   // 결과 화면을 다시 열어도 bankRunCoins가 중복 적립을 막는다.
   var total = bankRunCoins();
-  document.getElementById("resultKicker").textContent = endless
-    ? "STAGE CLEAR · ENDLESS"
-    : "GAME OVER";
-  document.getElementById("resultTitle").innerHTML = endless
-    ? '클리어 후 <span class="hl">Lv.' + level + "</span>까지!"
-    : '아쉽게 <span class="hl">패배</span>';
-  document.getElementById("resultLede").textContent = endless
-    ? "보스를 처치하고 무한 성장 구간에서 " +
-      fmtTime(elapsed) +
-      " 버텼어! 클리어 보너스 +" +
-      BALANCE.clearCoinBonus +
-      " 코인 포함이야."
-    : endReason === "time"
-      ? "시간 안에 보스를 못 잡았어. 강화 카드를 공격 쪽으로 골라봐."
-      : currentDungeon === "shoe"
-        ? "슬리퍼들한테 둘러싸였어. 강화 카드를 다르게 골라봐."
-        : "젤리한테 둘러싸였어. 강화 카드를 다르게 골라봐.";
+
+  var isClear = (endReason === "clear");
+  var isEndless = endless; // 무한 도전 중에 죽은 경우
+
+  // 키커/타이틀/리드
+  if (isClear && !isEndless) {
+    document.getElementById("resultKicker").textContent = "DUNGEON CLEAR";
+    document.getElementById("resultTitle").innerHTML =
+      dungeonDef().name + ' <span class="hl">클리어!</span>';
+    document.getElementById("resultLede").textContent =
+      "보스를 처치했어! 클리어 보너스 +" + BALANCE.clearCoinBonus + " 코인 포함.";
+  } else if (isEndless) {
+    document.getElementById("resultKicker").textContent = "무한 도전 종료";
+    document.getElementById("resultTitle").innerHTML =
+      '무한 도전 <span class="hl">Lv.' + level + "</span>까지!";
+    document.getElementById("resultLede").textContent =
+      "무한 도전에서 " + fmtTime(elapsed) + " 버텼어!";
+  } else {
+    document.getElementById("resultKicker").textContent = "GAME OVER";
+    document.getElementById("resultTitle").innerHTML = '아쉽게 <span class="hl">패배</span>';
+    document.getElementById("resultLede").textContent =
+      endReason === "time"
+        ? "시간 안에 보스를 못 잡았어. 강화 카드를 공격 쪽으로 골라봐."
+        : endReason === "return"
+          ? "귀환했어. 다음엔 꼭 클리어해봐!"
+          : currentDungeon === "shoe"
+            ? "슬리퍼들한테 둘러싸였어. 강화 카드를 다르게 골라봐."
+            : "젤리한테 둘러싸였어. 강화 카드를 다르게 골라봐.";
+  }
+
   document.getElementById("resultTime").textContent = fmtTime(elapsed);
   document.getElementById("resultKills").textContent = String(kills);
   document.getElementById("resultLevel").textContent = "Lv." + level;
   document.getElementById("resultCoins").textContent = String(earned);
   document.getElementById("resultTotalCoins").textContent = String(total);
   document.getElementById("resultJob").textContent =
-    dungeonDef().name +
-    " · " +
-    jobDef().name +
-    " · " +
-    jobDef().weapon +
-    " · " +
-    equippedShoeName();
+    dungeonDef().name + " · " + jobDef().name + " · " + jobDef().weapon + " · " + equippedShoeName();
   document.getElementById("resultJobDot").style.background = jobDef().color;
-  renderResultRecords(commitRunRecords(), clearCounted);
+  renderResultRecords(commitRunRecords(), isClear && !isEndless);
   refreshTotalCoins();
   renderStartRecords();
+
+  // 버튼 표시 제어
+  var nextDunBtn = document.getElementById("resultNextDunBtn");
+  var endlessBtn = document.getElementById("resultEndlessBtn");
+  var retryBtn = document.getElementById("resultRetryBtn");
+
+  // 다음 던전 버튼: 클리어했고 다음 던전이 있을 때만
+  if (nextDunBtn) {
+    var nextId = nextDungeonId(currentDungeon);
+    var showNext = isClear && !isEndless && nextId && isDungeonUnlocked(nextId);
+    nextDunBtn.classList.toggle("hidden", !showNext);
+    if (showNext && nextId) {
+      nextDunBtn.textContent = DUNGEONS[nextId].name + " 도전하기";
+      nextDunBtn.setAttribute("data-next-dungeon", nextId);
+    }
+  }
+  // 무한 도전 버튼: 클리어했고 무한 구간 아닐 때만
+  if (endlessBtn) {
+    endlessBtn.classList.toggle("hidden", !isClear || isEndless);
+  }
+  // 다시 하기 버튼: 항상 보임
+  if (retryBtn) {
+    retryBtn.classList.toggle("hidden", false);
+  }
+
   overOverlay.classList.remove("hidden");
 }
 function openJobSelect() {
@@ -1335,8 +1367,10 @@ document
     startGame();
   });
 document.getElementById("pauseMainBtn").addEventListener("click", function () {
+  // 귀환: 코인·기록 저장하고 결과 화면으로
   pauseOverlay.classList.add("hidden");
-  goToMain();
+  endReason = "return";
+  endRun("return");
 });
 window.addEventListener("keydown", function (e) {
   if (e.key === "Escape" || e.key === "p" || e.key === "P") {
@@ -1444,6 +1478,36 @@ document
   .getElementById("jobBackBtn")
   .addEventListener("click", openDungeonSelect);
 document.getElementById("restartBtn").addEventListener("click", startGame);
+// 결과 화면 버튼 핸들러
+(function() {
+  var retryBtn = document.getElementById("resultRetryBtn");
+  if (retryBtn) retryBtn.addEventListener("click", startGame);
+
+  var endlessBtn = document.getElementById("resultEndlessBtn");
+  if (endlessBtn) {
+    endlessBtn.addEventListener("click", function() {
+      endless = true;
+      overOverlay.classList.add("hidden");
+      state = "playing";
+      nextBossAt = elapsed + BALANCE.endlessBossEvery;
+      nextEndlessEventAt = elapsed + BALANCE.endlessEventEvery;
+      endlessEventCycle = 0;
+      startBgm();
+    });
+  }
+
+  var nextDunBtn = document.getElementById("resultNextDunBtn");
+  if (nextDunBtn) {
+    nextDunBtn.addEventListener("click", function() {
+      var nextId = this.getAttribute("data-next-dungeon");
+      if (nextId && isDungeonUnlocked(nextId)) {
+        overOverlay.classList.add("hidden");
+        applyDungeon(nextId, true);
+        openJobSelect();
+      }
+    });
+  }
+})();
 function goToMain() {
   // stop the run cleanly and return to character select.
   // 도중에 나가도 그 판 기록은 최고기록에 반영한다 (클리어는 이미 셈).
