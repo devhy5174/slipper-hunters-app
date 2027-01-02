@@ -1342,9 +1342,15 @@
 .result-total {
   margin-top: 14px;
 }
+#overOverlay .over-btns-row {
+  width: min(460px, 100%);
+}
 @media (max-width: 420px) {
   .result-grid {
     grid-template-columns: repeat(2, 1fr);
+    width: min(320px, 100%);
+  }
+  #overOverlay .over-btns-row {
     width: min(320px, 100%);
   }
 }
