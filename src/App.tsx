@@ -52,12 +52,16 @@ export default function App() {
       }
 
       // SIGNED_IN: 신규 로그인 (익명/OAuth/계정 연동)
+      // title/login 화면일 때만 이동 — 탭 전환 시 재발화돼도 현재 화면 유지
       const nickname = getSavedNickname();
       if (nickname) {
         downloadSaves()
           .then(restored => { if (!restored) uploadSaves(nickname).catch(console.error); })
           .catch(console.error);
-        setHistory(['start']);
+        setHistory(h => {
+          const cur = h[h.length - 1];
+          return (cur === 'title' || cur === 'login') ? ['start'] : h;
+        });
       } else {
         setShowLoginNick(true);
       }
