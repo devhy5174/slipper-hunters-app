@@ -1536,8 +1536,19 @@ function update(dt) {
         // 플레이어 반대쪽으로 도망, 9초 지나면 사라진다
         m.lifeT += dt;
         m.face = dx >= 0 ? -1 : 1;
-        m.x -= (dx / d) * m.speed * dt;
-        m.y -= (dy / d) * m.speed * dt;
+        // 기본 도망 벡터
+        var gfx = -(dx / d), gfy = -(dy / d);
+        // 벽 접근 시 밀어냄 (아레나 경계 안쪽 90px 부터 점진 반발)
+        var gMargin = 90, gwx = 0, gwy = 0;
+        var gL = m.x - 36, gR = W - 36 - m.x, gT = m.y - 118, gB = H - 34 - m.y;
+        if (gL < gMargin) gwx =  (gMargin - gL) / gMargin;
+        if (gR < gMargin) gwx = -(gMargin - gR) / gMargin;
+        if (gT < gMargin) gwy =  (gMargin - gT) / gMargin;
+        if (gB < gMargin) gwy = -(gMargin - gB) / gMargin;
+        var gmx = gfx + gwx * 0.75, gmy = gfy + gwy * 0.75;
+        var gml = Math.sqrt(gmx * gmx + gmy * gmy) || 1;
+        m.x += (gmx / gml) * m.speed * dt;
+        m.y += (gmy / gml) * m.speed * dt;
         m.hopT += dt * (4.2 + m.speed / 22) * monDef(m).hopRate;
         if (m.lifeT > 9) {
           m.dead = true;

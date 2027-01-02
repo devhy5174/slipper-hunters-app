@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- 배경: 라임 원 + 검은 테두리 -->
+  <circle cx="32" cy="32" r="30" fill="#b9e62e" stroke="#1b1b18" stroke-width="3.5"/>
+  <!-- 슬리퍼 몸체 -->
+  <ellipse cx="32" cy="40" rx="18" ry="8" fill="#1b1b18"/>
+  <ellipse cx="32" cy="40" rx="16" ry="6.5" fill="#fffdf4"/>
+  <!-- 슬리퍼 앞코 -->
+  <ellipse cx="44" cy="37" rx="7" ry="5" fill="#1b1b18"/>
+  <ellipse cx="44" cy="37" rx="5.5" ry="3.8" fill="#fffdf4"/>
+  <!-- 슬리퍼 끈 -->
+  <rect x="24" y="30" width="9" height="5" rx="2.5" fill="#1b1b18"/>
+  <rect x="25" y="31" width="7" height="3" rx="1.5" fill="#b9e62e"/>
+  <!-- 젤리 눈 (상단 귀여운 포인트) -->
+  <circle cx="24" cy="22" r="5" fill="#1b1b18"/>
+  <circle cx="24" cy="22" r="3.5" fill="#fffdf4"/>
+  <circle cx="25.2" cy="21" r="1.2" fill="#1b1b18"/>
+  <circle cx="40" cy="22" r="5" fill="#1b1b18"/>
+  <circle cx="40" cy="22" r="3.5" fill="#fffdf4"/>
+  <circle cx="41.2" cy="21" r="1.2" fill="#1b1b18"/>
+</svg>
