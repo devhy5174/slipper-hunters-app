@@ -50,32 +50,26 @@ function killMonster(m) {
     );
     nextBossAt = elapsed + BALANCE.endlessBossEvery;
     if (!endless) {
-      // 첫 보스 처치 = 클리어. 끝나지 않고 무한 성장 구간으로 이어진다
-      endless = true;
+      // 첫 보스 처치 = 던전 클리어. 결과 화면으로 이동.
       endClear = true;
-      if (!clearCounted) {
-        clearCounted = true;
-        Records.addClear();
-      }
-      var newlyUnlocked = unlockNextDungeon(currentDungeon);
       runCoins += BALANCE.clearCoinBonus;
       bankRunCoins(); // 클리어 보너스도 즉시 저장
-      nextEndlessEventAt = elapsed + BALANCE.endlessEventEvery;
       hero.invuln = Math.max(hero.invuln, 1.0); // 축하 연출 동안 안전하게
       playSfx("stageClear", 0.25);
       showBanner(
         monDef(m).name + " 처치!",
-        newlyUnlocked
-          ? "클리어! " + DUNGEONS[newlyUnlocked].name + " 던전이 열렸어!"
-          : "클리어! 이제 무한 성장 · 보너스 +" +
-              BALANCE.clearCoinBonus +
-              " 코인",
+        "던전 클리어! 보너스 +" + BALANCE.clearCoinBonus + " 코인",
       );
       if (!reduced) {
         for (var bi = 0; bi < 3; bi++) {
           spinBurstFx(W * (0.28 + bi * 0.22), H * 0.34, pal());
         }
       }
+      updateBossBar();
+      updateHud(true);
+      syncMusic(); // 처치 순간 던전 곡으로 복귀
+      endRun("clear");
+      return;
     } else {
       showBanner(monDef(m).name + " 처치!", "다음 보스는 더 강해져서 와!");
     }

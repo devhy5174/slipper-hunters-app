@@ -3957,14 +3957,25 @@ function startGame() {
   // 지난 판에서 레벨업 선택을 못 고르고 나왔으면 여기서 이어서 고른다
   if (pendingChoices > 0) openLevelChoice();
 }
-// 판 종료는 체력 소진("hp")이나 클리어 전 시간 초과("time")뿐이다.
-// 보스 처치는 클리어 후 무한 성장으로 이어지므로 여기서 끝나지 않는다.
+// 판 종료: 체력 소진("hp"), 시간 초과("time"), 클리어("clear"), 귀환("return").
+// clear: 보스 처치 후 즉시 결과 화면. 무한 도전은 결과 화면 버튼으로 선택.
 function endRun(reason) {
   if (runEnded) return;
   runEnded = true;
   endReason = reason || "hp";
   state = "ending";
-  endingT = 0.85;
+  if (endReason === "clear") {
+    // 클리어: dying 애니메이션 충분히 보이도록 1.8초
+    endingT = 1.8;
+    if (!clearCounted) {
+      clearCounted = true;
+      Records.addClear();
+    }
+    unlockNextDungeon(currentDungeon);
+    saveGrowthFromRun();
+  } else {
+    endingT = 0.85;
+  }
   pauseBtn.classList.add("hidden");
   pauseOverlay.classList.add("hidden");
   levelOverlay.classList.add("hidden");
@@ -3974,7 +3985,11 @@ function endRun(reason) {
   if (hero.whirl) hero.face = hero.whirl.face;
   hero.whirl = null;
   hero.whirlLean = 0;
-  playSfx("gameOver", 0.3);
+  if (endReason === "clear") {
+    // 클리어 효과음은 이미 combat.js에서 stageClear로 재생됨
+  } else {
+    playSfx("gameOver", 0.3);
+  }
   if (endReason === "time") {
     showBanner("시간 초과!", "보스를 시간 안에 못 잡았어", false);
   }

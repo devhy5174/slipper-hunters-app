@@ -22,7 +22,7 @@ export default function TitleScreen({ navigate }: { navigate: NavigateFn }) {
       <h1><span className="hl">슬리퍼</span> 헌터스</h1>
       <p className="lede">
         <span className="lede-line"><b>던전</b> 고르고 <b>직업</b> 골라서 젤리 팡팡!</span>
-        <span className="lede-line"><b>보스</b> 잡으면 <b>무한 성장</b>, 코인 모아 <b>슬리퍼 꾸미기</b>까지!</span>
+        <span className="lede-line"><b>보스</b> 잡으면 <b>던전 클리어!</b> 무한 도전으로 점점 강해지는 젤리와 싸워봐.</span>
       </p>
       <div className="title-art-wrap">
         <img className="title-hero-art" src="/assets/hero-main.webp" alt="슬리퍼를 든 캐릭터 네 명이 젤리 몬스터들과 맞서는 그림" />

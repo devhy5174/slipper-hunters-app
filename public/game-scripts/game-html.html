@@ -277,7 +277,7 @@
       <div class="overlay hidden" id="titleOverlay">
         <span class="kicker"><span class="dot"></span>HY LAB · SLIPPER HUNTERS</span>
         <h1><span class="hl">슬리퍼</span> 헌터스</h1>
-        <p class="lede"><span class="lede-line"><b>던전</b> 고르고 <b>직업</b> 골라서 젤리 팡팡!</span><span class="lede-line"><b>보스</b> 잡으면 <b>무한 성장</b>, 코인 모아 <b>슬리퍼 꾸미기</b>까지!</span></p>
+        <p class="lede"><span class="lede-line"><b>던전</b> 고르고 <b>직업</b> 골라서 젤리 팡팡!</span><span class="lede-line"><b>보스</b> 잡으면 <b>던전 클리어!</b> 무한 도전은 클리어 후 선택, 코인 모아 <b>슬리퍼 꾸미기</b>까지!</span></p>
         <div class="title-art-wrap">
           <img class="title-hero-art" src="assets/hero-main.webp" alt="슬리퍼를 든 캐릭터 네 명이 젤리 몬스터들과 맞서는 그림" />
           <span class="title-spark s1" aria-hidden="true"></span>
@@ -348,7 +348,7 @@
         <button type="button" class="shop-nav-btn back start-back-btn" id="startBackBtn" aria-label="게임 인트로 화면으로 돌아가기">← 인트로</button>
         <span class="kicker"><span class="dot"></span>SLIPPER HUNTERS</span>
         <h1><span class="hl">슬리퍼</span> 헌터스</h1>
-        <p class="lede"><span class="lede-line"><b>캐릭터·던전·직업</b> 고르고 <b>3분</b> 동안 젤리 팡팡!</span><span class="lede-line"><b>2분 20초 보스</b> 잡으면 클리어, 그 뒤엔 <b>무한 성장</b>이야.</span></p>
+        <p class="lede"><span class="lede-line"><b>캐릭터·던전·직업</b> 고르고 <b>3분</b> 동안 젤리 팡팡!</span><span class="lede-line"><b>2분 20초 보스</b> 잡으면 <b>던전 클리어!</b> 무한 도전은 클리어 후 선택이야.</span></p>
         <div class="start-meta">
           <p class="total-coins"><span class="coin-dot" aria-hidden="true"></span>보유 코인 <b id="totalCoins">0</b></p>
           <p class="records-pill" id="startRecords" aria-label="최고기록"></p>
@@ -425,7 +425,7 @@
         <div class="shop-nav"><button type="button" class="shop-nav-btn back" id="helpBackBtn">← 돌아가기</button></div>
         <span class="kicker"><span class="dot"></span>HELP</span>
         <h1>게임 <span class="hl">도움말</span></h1>
-        <p class="lede">그림만 봐도 돼. 한 판 <b>3분</b>, 보스 잡으면 클리어하고 그 뒤엔 <b>무한 성장</b>이야.</p>
+        <p class="lede">그림만 봐도 돼. 한 판 <b>3분</b>, 보스 잡으면 <b>던전 클리어!</b> 무한 도전은 클리어 후 선택이야.</p>
         <div class="help-body">
           <section class="help-sec">
             <h2><span class="help-num">1</span>한 판 흐름</h2>
@@ -433,7 +433,7 @@
               <div class="help-step"><img class="sprite" src="assets/frames/wave-1.webp" alt="" /><span class="step-time">시작</span><b>캐릭터·던전·직업 고르기</b><span class="desc">캐릭터는 외형, 직업은 공격 방식</span></div>
               <div class="help-step"><img class="sprite" src="assets/monster/idle-1.webp" alt="" /><span class="step-time">0:00 ~</span><b>젤리 팡팡 · 레벨업</b><span class="desc">떨어진 별 먹으면 경험치 ↑ · 카드 3장 중 1장</span></div>
               <div class="help-step"><img class="sprite" src="assets/boss/idle-1.webp" alt="" /><span class="step-time">2:20</span><b>보스 등장!</b><span class="desc">남은 40초 안에 처치하면 클리어</span></div>
-              <div class="help-step"><img class="sprite" src="assets/monster-gold/idle-1.webp" alt="" /><span class="step-time">클리어 후</span><b>무한 성장</b><span class="desc">계속 강해지고 다음 던전도 열려</span></div>
+              <div class="help-step"><img class="sprite" src="assets/monster-gold/idle-1.webp" alt="" /><span class="step-time">클리어 후</span><b>무한 도전 선택!</b><span class="desc">결과 화면에서 무한 도전 버튼으로 계속, 다음 던전도 열려</span></div>
             </div>
             <p>몬스터에게 닿으면 하트가 1개씩 닳아. 황금 젤리는 코인을 많이 주니 보이면 먼저 잡아봐.</p>
           </section>
@@ -615,7 +615,7 @@
         <div class="over-btns">
           <button type="button" class="big-btn" id="pauseResumeBtn">계속하기</button>
           <button type="button" class="sub-btn" id="pauseRestartBtn">다시 시작</button>
-          <button type="button" class="sub-btn" id="pauseMainBtn">메인으로</button>
+          <button type="button" class="sub-btn" id="pauseMainBtn">귀환하기</button>
         </div>
       </div>
 
@@ -1093,8 +1093,12 @@
         </div>
         <p class="total-coins result-total"><span class="coin-dot" aria-hidden="true"></span>보유 코인 <b id="resultTotalCoins">0</b></p>
         <div class="over-btns">
-          <button type="button" class="big-btn" id="restartBtn">한 판 더</button>
-          <button type="button" class="sub-btn" id="changeCharBtn">캐릭터·직업 선택</button>
+          <button type="button" class="big-btn hidden" id="resultNextDunBtn">다음 던전 도전하기</button>
+          <button type="button" class="big-btn hidden" id="resultEndlessBtn">무한 도전</button>
+          <button type="button" class="mid-btn" id="resultRetryBtn">다시 하기</button>
+          <button type="button" class="sub-btn" id="changeCharBtn">메인으로</button>
+          <!-- 기존 restartBtn: changeCharBtn의 goToMain 흐름 유지용으로 남겨둠 -->
+          <button type="button" class="hidden" id="restartBtn" aria-hidden="true">한 판 더</button>
         </div>
       </div>
 
