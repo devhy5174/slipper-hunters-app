@@ -573,8 +573,7 @@ function renderStartRecords() {
   if (!el) return;
   var r = Records.load();
   if (!r.bestLevel && !r.bestKills && !r.clears) {
-    el.innerHTML =
-      '<span class="records-title">최고기록</span><span>아직 기록이 없어 · 첫 도전!</span>';
+    el.innerHTML = ''; // 기록 없으면 숨김 (:empty CSS)
     return;
   }
   el.innerHTML =
